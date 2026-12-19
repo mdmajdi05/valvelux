@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.gitignore
+npm-debug.log*
+.dockerignore
+README.md
+data/submissions
+*.tsbuildinfo
+/data/raw/products.json
+
