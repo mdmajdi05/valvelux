@@ -11,7 +11,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   applicationName: SITE.name,
-  icons: { icon: "/logo.png" },
+  icons: { icon: "/icon.jpg" },
   formatDetection: { telephone: false },
 };
 
