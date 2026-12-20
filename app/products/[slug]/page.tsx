@@ -75,7 +75,9 @@ export default async function ProductPage({ params }: P) {
 
         <aside className="h-fit space-y-4 lg:sticky lg:top-28">
           <div className="plate p-5"><h2 className="text-lg font-bold">Request a quote</h2><p className="mt-1 text-sm text-ink-soft">Price and availability are confirmed by quotation.</p>
-            <div className="mt-4 grid gap-2"><QuoteButton ctx={ctx} className="btn btn-primary w-full" /><Link className="btn btn-ghost w-full" href={`/request-a-quote?part=${encodeURIComponent(p.partNumber)}&product=${encodeURIComponent(p.title)}&brand=${encodeURIComponent(p.manufacturer)}`}>Use the quote form</Link></div></div>
+            <div className="mt-4 grid gap-2"><QuoteButton ctx={ctx} className="btn btn-primary w-full" />
+            {/* <Link className="btn btn-ghost w-full" href={`/request-a-quote?part=${encodeURIComponent(p.partNumber)}&product=${encodeURIComponent(p.title)}&brand=${encodeURIComponent(p.manufacturer)}`}>Use the quote form</Link> */}
+            </div></div>
         </aside>
       </div>
 

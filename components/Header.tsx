@@ -56,7 +56,7 @@ export default function Header() {
   }, []);
 
   return (
-    <header ref={navRef} className="sticky top-0 z-30 bg-white shadow-[0_1px_0_var(--color-line)]">
+    <header ref={navRef} onMouseLeave={() => setMenuOpen(false)} className="sticky top-0 z-30 bg-white shadow-[0_1px_0_var(--color-line)]">
       {/* Top bar */}
       <div className="hidden bg-ink text-xs text-white/85 md:block">
         <div className="container-x flex items-center justify-between py-1.5">
@@ -71,36 +71,35 @@ export default function Header() {
       {/* Main bar */}
       <div className="container-x flex items-center justify-between py-3">
         <Link href="/" className="inline-block" aria-label={`${SITE.name} home`}>
-            <Image
-              src="/logo.png"
-              alt={`${SITE.name} logo`}
-              width={320}
-              height={220}
-              className="h-15 w-auto rounded-lg bg-white/95 object-contain"
-            />
-          </Link>
+          <Image
+            src="/logo.png"
+            alt={`${SITE.name} logo`}
+            width={320}
+            height={220}
+            className="h-15 w-auto rounded-lg bg-white/95 object-contain"
+          />
+        </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) =>
             n.href === "/products" ? (
               <div
                 key={n.href}
-                className=""
+                className="relative"
                 onMouseEnter={() => setMenuOpen(true)}
-                onMouseLeave={() => setMenuOpen(false)}
                 onFocusCapture={() => setMenuOpen(true)}
                 onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenuOpen(false); }}
                 onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}
               >
-                <div className={`inline-flex items-center border-b-2 px-3 py-2 text-sm font-semibold ${active(n.href) ? "border-amber text-ink" : "border-transparent text-slate hover:text-blue"}`}>
-                  <Link href={n.href} onClick={() => setMenuOpen(false)}>{n.label}</Link>
+                <div className={`inline-flex items-center border-b-2 px-3 py-2 text-sm font-semibold ${active(n.href) ? "border-amber text-ink" : "border-transparent text-blue hover:text-slate"}`}>
+                  <button type="button" aria-haspopup="true" aria-expanded={menuOpen} aria-controls="products-mega-menu" onClick={() => setMenuOpen(true)}>{n.label}</button>
                   <button
                     type="button"
                     aria-label="Open products menu"
                     aria-haspopup="true"
                     aria-expanded={menuOpen}
                     aria-controls="products-mega-menu"
-                    onClick={() => setMenuOpen((v) => !v)}
+                    onClick={() => setMenuOpen(true)}
                     className="ml-1 rounded p-0.5 hover:bg-mist"
                   >
                     <ChevronDown size={14} className={`transition-transform ${menuOpen ? "rotate-180" : ""}`} aria-hidden />
@@ -108,7 +107,7 @@ export default function Header() {
                 </div>
 
                 {menuOpen && (
-                  <div className="absolute left-1/2 top-[calc(100%-0.75rem)] z-50 w-[min(80vw,68rem)] -translate-x-1/2 pt-6">
+                  <div className="absolute left-1/2 top-full z-50 w-[min(80vw,68rem)] -translate-x-1/2">
                     <div id="products-mega-menu" className="overflow-hidden rounded-lg border border-line bg-white shadow-[0_18px_50px_rgba(17,21,27,.18)]">
                       <div className="grid min-h-80 grid-cols-[278px_minmax(0,1fr)]">
                         {/* Left: tabs */}

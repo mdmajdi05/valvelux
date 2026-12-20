@@ -76,9 +76,9 @@ export default function QuoteModal() {
             <a className="text-xs font-semibold text-blue hover:underline" href={`mailto:${to}?subject=${e(subject)}&body=${e(body)}`}>Open</a>
           </li>
         </ul>
-        <p className="mt-3 text-xs text-ink-soft">
+        {/* <p className="mt-3 text-xs text-ink-soft">
           Prefer a form? <Link onClick={() => dispatch(closeQuote())} className="font-semibold text-blue underline" href={`/request-a-quote${ctx.partNumber ? `?part=${e(ctx.partNumber)}&product=${e(ctx.product ?? "")}&brand=${e(ctx.manufacturer ?? "")}` : ""}`}>Use the quote form</Link>
-        </p>
+        </p> */}
       </div>
     </dialog>
   );

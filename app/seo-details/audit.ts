@@ -272,8 +272,7 @@ function parseAiBots(robotsTxt: string) {
 }
 
 /* ---------- Build the serialisable report ---------- */
-export async function buildReport(): Promise<Report> {
-  const origin = `http://127.0.0.1:${process.env.PORT || 3000}`;
+export async function buildReport(origin = `http://127.0.0.1:${process.env.PORT || 3000}`): Promise<Report> {
   const toLocal = (u: string) => { try { const x = new URL(u, SITE.url); return origin + x.pathname + x.search; } catch { return u; } };
 
   const [robots, sitemap, llms] = await Promise.all(["/robots.txt", "/sitemap.xml", "/llms.txt"].map((p) => get(origin + p)));

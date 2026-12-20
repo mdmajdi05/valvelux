@@ -25,7 +25,7 @@ export type Product = {
   specifications: Record<string, unknown>; tags: string[]; nsn: string; cage: string; fsc: string; fsg: string; updatedAt: string;
 };
 export type Slim = { s: string; pn: string; t: string; c: string; b: string; bs: string; ty: string; cd: string; u: string };
-export type Category = { slug: string; name: string; description: string; group: string; kind: "site" | "product" | "part"; icon: string; image?: string; features: string[]; manufacturer?: string; industryIds: string[] };
+export type Category = { slug: string; name: string; description: string; group: string; kind: "site" | "product" | "part"; icon: string; image?: string; features: string[]; manufacturer?: string; industryIds: string[]; productCategorySlugs: string[] };
 export type Brand = { slug: string; name: string; productCount: number; categories: string[] };
 export type Industry = { id: string; name: string; slug: string; icon: string; description: string; longDescription: string; keyParts: string[] };
 export type Section = { h2: string; paragraphs: string[]; list?: string[] };
@@ -62,16 +62,31 @@ function getIndex(): Index {
 }
 
 export type Query = { q?: string; category?: string; brand?: string; page?: number; pageSize?: number };
+const platformTerm = (category: Category | null) => {
+  if (!category || category.kind !== "site") return "";
+  const model = category.slug.match(/^(lm(?:s)?\d{3,4}|ft8|rb211)/i)?.[1];
+  if (model) return model.toLowerCase();
+  const frame = category.slug.match(/^ge-frame-(\d+[a-z]?)/i)?.[1];
+  return frame ? `frame ${frame.toLowerCase()}` : "";
+};
+
 /** Returns one page of slim rows. Totals are deliberately not returned: the UI never shows product counts. */
 export function queryProducts({ q = "", category, brand, page = 1, pageSize = 24 }: Query) {
   const { rows, hay, pnn } = getIndex();
   const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
   const compact = q.toLowerCase().replace(/[^a-z0-9]/g, "");
   const want = pageSize * page + 1;
+  const categoryData = category ? getCategory(category) : null;
+  const platform = platformTerm(categoryData);
+  const platformPattern = platform ? new RegExp(`(^|[^a-z0-9])${platform.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`, "i") : null;
+  const matchingCategories = categoryData?.productCategorySlugs.length
+    ? categoryData.productCategorySlugs
+    : category ? [category] : [];
   const hits: { r: Slim; score: number }[] = [];
   for (let i = 0; i < rows.length && hits.length < (tokens.length ? Math.max(want, 2000) : want); i++) {
     const r = rows[i];
-    if (category && r.c !== category) continue;
+    if (category && !matchingCategories.includes(r.c)) continue;
+    if (platformPattern && !platformPattern.test(`${r.pn} ${r.t}`)) continue;
     if (brand && r.bs !== brand) continue;
     let score = 0;
     if (tokens.length) {
@@ -142,11 +157,11 @@ export function getCategories(): Category[] {
   const add = (c: Category) => { if (!seen.has(c.slug)) { seen.add(c.slug); list.push(c); } };
   for (const s of readJson<any[]>("content/site-categories.json", [])) {
     const img = s.image && fs.existsSync(path.join(process.cwd(), "public", s.image)) ? s.image : undefined;
-    add({ slug: s.slug, name: s.name, description: s.description, group: s.group || "Gas turbine platforms", kind: "site", icon: s.icon || iconFor(s.name), image: img, features: s.features || [], industryIds: [] });
+    add({ slug: s.slug, name: s.name, description: s.description, group: s.group || "Gas turbine platforms", kind: "site", icon: s.icon || iconFor(s.name), image: img, features: s.features || [], industryIds: [], productCategorySlugs: s.categorySlugs || [] });
   }
   const raw = rawCats();
-  for (const p of raw.productCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description, group: GROUPS.product, kind: "product", icon: iconFor(p.name), features: [], industryIds: p.industryIds || [] });
-  for (const p of raw.partCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description || "", group: GROUPS.part, kind: "part", icon: iconFor(p.name), features: [], manufacturer: p.manufacturer, industryIds: p.industryIds || [] });
+  for (const p of raw.productCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description, group: GROUPS.product, kind: "product", icon: iconFor(p.name), features: [], industryIds: p.industryIds || [], productCategorySlugs: [] });
+  for (const p of raw.partCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description || "", group: GROUPS.part, kind: "part", icon: iconFor(p.name), features: [], manufacturer: p.manufacturer, industryIds: p.industryIds || [], productCategorySlugs: [] });
   cache.set("__cats", list);
   return list;
 }

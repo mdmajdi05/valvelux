@@ -5,13 +5,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Mail, MessageCircle, Phone, Send, X } from "lucide-react";
 import { openQuote, toggleChat, type RootState } from "@/store";
+import { SITE } from "@/lib/site";
 
 /* ---- Edit these ---- */
 const CONTACT = {
-  email: "sales@valvelux.com",
-  phone: "+00 000 000 0000",       // display format
-  phoneRaw: "+000000000000",       // digits only, with country code, for tel:
-  whatsapp: "+000000000000",       // digits only, with country code, no spaces
+  email: SITE.email,
+  phone: SITE.phone,       // display format
+  phoneRaw: SITE.phoneHref,       // digits only, with country code, for tel:
+  whatsapp: SITE.phoneHref,       // digits only, with country code, no spaces
 };
 const WA_URL = `https://wa.me/${CONTACT.whatsapp.replace(/\D/g, "")}`;
 
@@ -113,7 +114,7 @@ export default function ChatWidget() {
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3">
       {/* Chat panel */}
       {open && (
-        <section aria-label="Sales assistant" className="flex h-[30rem] w-[min(92vw,22rem)] flex-col border border-line bg-white shadow-xl">
+        <section aria-label="Sales assistant" className="flex h-[25rem] w-[min(92vw,22rem)] flex-col border border-line bg-white shadow-xl">
           <header className="flex items-center justify-between bg-navy px-3 py-2 text-ink">
             <div className="flex items-center gap-2">
               <Bot size={18} aria-hidden />
