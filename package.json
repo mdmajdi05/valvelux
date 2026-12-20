@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run shard && next build",
     "start": "next start",
     "shard": "node scripts/shard-data.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
