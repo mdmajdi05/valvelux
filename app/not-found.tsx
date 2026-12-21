@@ -1,12 +1,38 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: { absolute: "Page not found | Valvelux" }, robots: { index: false, follow: false } };
+import { SITE } from "@/lib/site";
+import { getBrands, getCategories, queryProducts } from "@/lib/data";
+import ProductBrowser from "@/components/ProductBrowser";
+
+export const metadata: Metadata = { title: { absolute: `Page not found | ${SITE.name}` }, robots: { index: false, follow: false } };
+
 export default function NotFound() {
+  const initial = queryProducts({ pageSize: 24 });
   return (
-    <div className="container-x py-24">
-      <h1 className="text-4xl font-bold">Page not found</h1>
-      <p className="mt-3 max-w-prose">That address does not exist or the part listing has moved. Search the catalogue by part number, or send us the number and we will find it.</p>
-      <div className="mt-6 flex gap-3"><Link className="btn btn-dark" href="/products">Search products</Link><Link className="btn btn-primary" href="/request-a-quote">Request a quote</Link><Link className="btn btn-ghost" href="/sitemap-html">Sitemap</Link></div>
-    </div>
+    <>
+      <section className="border-b border-line bg-mist">
+        <div className="container-x flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="mono text-sm font-bold text-teal">404</p>
+            <h1 className="text-2xl font-bold md:text-3xl">Page not found</h1>
+            <p className="mt-1 max-w-xl text-sm leading-6 text-ink-soft">That address does not exist or the listing has moved. Search the catalogue below, or send us the part number and we will find it.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link className="btn btn-primary" href="/request-a-quote">Request a quote</Link>
+            <Link className="btn btn-ghost" href="/">Home</Link>
+            <Link className="btn btn-ghost" href="/sitemap-html">Sitemap</Link>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="nf-browse" className="container-x py-10">
+        <h2 id="nf-browse" className="mb-5 text-xl font-bold">Browse products</h2>
+        <ProductBrowser
+          categories={getCategories().map((c) => ({ slug: c.slug, name: c.name }))}
+          brands={getBrands().map((b) => ({ slug: b.slug, name: b.name }))}
+          initial={initial}
+          initialState={{ q: "", category: "", brand: "", page: 1 }}
+        />
+      </section>
+    </>
   );
 }
