@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { CheckCircle2 } from "lucide-react";
 import { INQUIRY_TYPES } from "@/lib/schemas";
+import { submitContact } from "./submitContact";
 
 type Props = { mode: "quote" | "contact"; initial?: { part?: string; product?: string; brand?: string; type?: string } };
 type Errs = Record<string, string[] | undefined>;
@@ -19,31 +18,18 @@ function Field({ id, label, errors, children, wide }: { id: string; label: strin
 
 export default function InquiryForm({ mode, initial = {} }: Props) {
   const [errors, setErrors] = useState<Errs>({});
-  const m = useMutation({
-    mutationFn: async (data: Record<string, FormDataEntryValue>) => {
-      const res = await fetch(`/api/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      const json = await res.json();
-      if (!res.ok) throw Object.assign(new Error(json.error || "Request failed"), { fields: json.fields });
-      return json;
-    },
-    onError: (e: Error & { fields?: Errs }) => setErrors(e.fields ?? {}),
-    onSuccess: () => setErrors({}),
-  });
-
-  if (m.isSuccess)
-    return (
-      <div role="status" className="plate p-6">
-        <CheckCircle2 className="text-blue" aria-hidden />
-        <h2 className="mt-3 text-xl font-bold">Request received</h2>
-        <p className="mt-2 max-w-prose text-sm leading-6">The sales team will reply by email with availability, condition, documentation and lead time for your request. For an urgent requirement, also call +1 713-766-0381.</p>
-      </div>
-    );
+  const [status, setStatus] = useState("");
 
   const quote = mode === "quote";
   return (
     <form
       noValidate
-      onSubmit={(e) => { e.preventDefault(); m.mutate(Object.fromEntries(new FormData(e.currentTarget))); }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const result = submitContact(mode, Object.fromEntries(new FormData(e.currentTarget)));
+        setErrors(result.ok ? {} : result.fields);
+        setStatus(result.ok ? "" : "Please correct the fields marked above.");
+      }}
       className="grid gap-4 sm:grid-cols-2" aria-describedby="form-status"
     >
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
@@ -69,8 +55,8 @@ export default function InquiryForm({ mode, initial = {} }: Props) {
         <textarea id="message" name="message" rows={5} className="field" placeholder={quote ? "Engine or aircraft model, stage or drawing reference, condition required, release documents, need-by date" : ""} />
       </Field>
       <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
-        <button className="btn btn-primary" disabled={m.isPending}>{m.isPending ? "Sending…" : quote ? "Send quote request" : "Send message"}</button>
-        <p id="form-status" role="alert" className="text-sm text-red-700">{m.isError && !Object.keys(errors).length ? m.error.message : m.isError ? "Please correct the fields marked above." : ""}</p>
+        <button className="btn btn-primary">Continue in Gmail</button>
+        <p id="form-status" role="alert" className="text-sm text-red-700">{status}</p>
       </div>
     </form>
   );
