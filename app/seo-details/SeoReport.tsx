@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Download, Search, X } from "lucide-react";
 import type { Issue, KeywordRow, Level, PageData, Report } from "./audit";
 
 /* ---------- Reference content ---------- */
@@ -85,7 +85,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
         <tbody className="divide-y divide-line">
           {rows.map((r, i) => (
             <tr key={i} className="hover:bg-mist/60">
-              {r.map((c, j) => <td key={j} className="whitespace-pre-line break-words px-4 py-3 align-top">{c}</td>)}
+              {r.map((c, j) => <td key={j} className="whitespace-pre-line wrap-break-word px-4 py-3 align-top">{c}</td>)}
             </tr>
           ))}
         </tbody>
@@ -141,6 +141,29 @@ function Sub({ k, title, def = true, isOpen, toggle, children }: { k: string; ti
 
 const groupOf = (p: PageData) => (p.path === "/" ? "home" : p.path.split("/")[1]);
 const list = (items: string[]) => items.join("\n") || "None";
+
+const CSV_HEADERS = [
+  "Record Type", "Report Generated At (UTC)", "Website Name", "Website URL", "Record Name", "Page URL", "Page Path",
+  "HTTP Status Code", "Page Loaded Successfully", "Audit Section", "Measure or Recommendation", "Detailed Result or Guidance", "Priority Level", "Issue Category", "Issue Description", "Recommended Action", "Responsible Owner",
+  "Keyword or Search Phrase", "Search Intent", "Keyword Priority", "Target Page", "Keyword Present in SEO Title", "Keyword Present in Meta Description", "Keyword Present in H1 Heading", "Keyword Present in Opening 100 Words", "Keyword Present in URL", "Keyword Uses and Estimated Density",
+  "SEO Title", "SEO Title Character Count", "Meta Description", "Meta Description Character Count", "Canonical URL", "Indexing and Robots Directives", "Final URL After Redirects", "Server Response Time (ms)", "Visible Word Count", "FAQ Count",
+  "H1 Headings", "H2 Headings", "H3 Headings", "H4 Headings", "Complete Heading Outline", "Text-to-HTML Ratio (%)", "HTML Document Size (KB)", "Structured Data Types Found", "Inbound Internal Link Count",
+  "Internal Links", "External Links", "Links Marked Nofollow or Sponsored", "Links with Generic Anchor Text", "Total Images", "Images Missing Alt Text", "Images Missing Width or Height", "Images with Empty Alt Text", "Legacy BMP or TIFF Image Count",
+  "Page Language", "Character Encoding", "Mobile Viewport Setting", "HTTP Content Type", "Cache-Control Header", "HSTS Security Header", "Content Security Policy Header", "X-Frame-Options Header", "X-Content-Type-Options Header", "Referrer-Policy Header",
+  "Open Graph Title", "Open Graph Description", "Open Graph Image URL", "Open Graph Page URL", "Open Graph Content Type",
+  "X (Twitter) Card Type", "X (Twitter) Title", "X (Twitter) Description", "X (Twitter) Image URL", "Alternate Language URLs (hreflang)", "First 100 Words of Page Content", "Empty or Placeholder Links", "Invalid Structured Data Blocks", "Detailed Page Issues",
+] as const;
+type CsvRow = Partial<Record<(typeof CSV_HEADERS)[number], string | number | boolean | null>>;
+
+function csvCell(value: CsvRow[keyof CsvRow]) {
+  let text = value == null ? "" : String(value);
+  if (typeof value === "string" && /^[\t\r ]*[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function csvList(values: string[]) {
+  return values.join(" | ");
+}
 
 /* ---------- One page ---------- */
 function PageCard({ p, q, isOpen, toggle }: { p: PageData; q: string } & Toggle) {
@@ -279,9 +302,9 @@ export default function SeoReport({ report }: { report: Report }) {
   const pages = report.pages.filter((p) => {
     const statusOk =
       status === "clean" ? p.issues.length === 0
-      : status === "failed" ? !p.ok
-      : status === "issues" ? issuesOf(p).length > 0
-      : level === "All" || issuesOf(p).length > 0;
+        : status === "failed" ? !p.ok
+          : status === "issues" ? issuesOf(p).length > 0
+            : level === "All" || issuesOf(p).length > 0;
     return statusOk && (group === "all" || groupOf(p) === group) &&
       match(p.path, p.title, p.description, p.h1.join(" "), p.h2.join(" "), p.h3.join(" "), p.schemaTypes.join(" "), p.keywords.map((k) => k.term).join(" "));
   });
@@ -295,14 +318,154 @@ export default function SeoReport({ report }: { report: Report }) {
   const count = (l: Level) => report.issues.filter((i) => i.level === l).length;
   const pageKeys = pages.map((p) => `page:${p.url}`);
 
+  const downloadCsv = () => {
+    const rows: CsvRow[] = [];
+    const add = (row: CsvRow) => rows.push({
+      "Report Generated At (UTC)": report.generatedAt,
+      "Website Name": report.siteName,
+      "Website URL": report.siteUrl,
+      ...row,
+    });
+    const addField = (recordType: string, recordName: string, section: string, measure: string, value: string | number | boolean | null) => {
+      add({ "Record Type": recordType, "Record Name": recordName, "Audit Section": section, "Measure or Recommendation": measure, "Detailed Result or Guidance": String(value ?? "") });
+    };
+
+    add({ "Record Type": "Report Summary", "Record Name": "Complete SEO Audit", "Audit Section": "Report information", "Measure or Recommendation": "Audit scope", "Detailed Result or Guidance": `This complete report covers ${report.pages.length} checked pages, ${report.issues.length} detected issues and ${report.keywords.length} tracked keywords. It was generated at ${report.generatedAt} for ${report.siteUrl}.` });
+    report.overview.forEach(([field, value]) => addField("Sitewide Measure", "Sitewide Overview", "Overall SEO performance", field, value));
+    report.siteData.forEach(([field, value]) => addField("Website Configuration", "Site Data and Sitemaps", "Website and sitemap data", field, value));
+
+    report.pages.forEach((p) => add({
+      "Record Type": "Page Audit",
+      "Record Name": p.path,
+      "Page URL": p.url,
+      "Page Path": p.path,
+      "HTTP Status Code": p.status,
+      "Page Loaded Successfully": p.ok ? "Yes" : "No",
+      "SEO Title": p.title || "Missing",
+      "SEO Title Character Count": p.title.length,
+      "Meta Description": p.description || "Missing",
+      "Meta Description Character Count": p.description.length,
+      "Canonical URL": p.canonical || "Missing",
+      "Indexing and Robots Directives": p.robots || "No restriction found",
+      "Final URL After Redirects": p.finalUrl,
+      "Server Response Time (ms)": p.responseMs,
+      "Visible Word Count": p.words,
+      "FAQ Count": p.faqs,
+      "H1 Headings": csvList(p.h1) || "None found",
+      "H2 Headings": csvList(p.h2) || "None found",
+      "H3 Headings": csvList(p.h3) || "None found",
+      "H4 Headings": csvList(p.h4) || "None found",
+      "Complete Heading Outline": csvList(p.outline.map((h) => `H${h.level}: ${h.text}`)) || "No headings found",
+      "Text-to-HTML Ratio (%)": p.textHtmlRatio,
+      "HTML Document Size (KB)": p.htmlKB,
+      "Structured Data Types Found": csvList(p.schemaTypes) || "None found",
+      "Inbound Internal Link Count": p.inbound,
+      "Internal Links": csvList(p.internalLinks) || "None found",
+      "External Links": csvList(p.externalLinks) || "None found",
+      "Links Marked Nofollow or Sponsored": csvList(p.nofollowLinks) || "None found",
+      "Links with Generic Anchor Text": csvList(p.genericAnchorLinks) || "None found",
+      "Total Images": p.images,
+      "Images Missing Alt Text": csvList(p.missingAlt) || "None",
+      "Images Missing Width or Height": csvList(p.missingDimensions) || "None",
+      "Images with Empty Alt Text": p.emptyAltCount,
+      "Legacy BMP or TIFF Image Count": p.legacyImageCount,
+      "Page Language": p.language || "Not declared",
+      "Character Encoding": p.charset || "Not declared",
+      "Mobile Viewport Setting": p.viewport || "Not declared",
+      "HTTP Content Type": p.contentType,
+      "Cache-Control Header": p.cacheControl || "Not set",
+      "HSTS Security Header": p.hsts || "Not set",
+      "Content Security Policy Header": p.csp || "Not set",
+      "X-Frame-Options Header": p.xFrameOptions || "Not set",
+      "X-Content-Type-Options Header": p.xContentType || "Not set",
+      "Referrer-Policy Header": p.referrerPolicy || "Not set",
+      "Open Graph Title": p.ogTitle,
+      "Open Graph Description": p.ogDescription,
+      "Open Graph Image URL": p.ogImage,
+      "Open Graph Page URL": p.ogUrl,
+      "Open Graph Content Type": p.ogType,
+      "X (Twitter) Card Type": p.twitterCard,
+      "X (Twitter) Title": p.twitterTitle,
+      "X (Twitter) Description": p.twitterDescription,
+      "X (Twitter) Image URL": p.twitterImage,
+      "Alternate Language URLs (hreflang)": csvList(p.hreflangs) || "None declared",
+      "First 100 Words of Page Content": p.first100Words,
+      "Empty or Placeholder Links": p.emptyHrefCount,
+      "Invalid Structured Data Blocks": p.invalidJsonLdCount,
+      "Detailed Page Issues": p.issues.map((issue) => `${issue.level} priority — ${issue.category}: ${issue.problem} Recommended action: ${issue.fix} Owner: ${issue.owner}`).join("\n") || "No automated issues detected",
+    }));
+
+    report.issues.forEach((issue) => add({
+      "Record Type": "SEO Issue",
+      "Record Name": issue.problem,
+      "Page URL": issue.url,
+      "Priority Level": `${issue.level} priority`,
+      "Issue Category": issue.category,
+      "Issue Description": issue.problem,
+      "Recommended Action": issue.fix,
+      "Responsible Owner": issue.owner,
+    }));
+    report.keywords.forEach((keyword) => add({
+      "Record Type": "Keyword Analysis",
+      "Record Name": keyword.term,
+      "Keyword or Search Phrase": keyword.term,
+      "Search Intent": keyword.intent,
+      "Keyword Priority": `${keyword.priority[0].toUpperCase()}${keyword.priority.slice(1)} priority`,
+      "Target Page": keyword.targetPath,
+      "Keyword Present in SEO Title": keyword.inTitle,
+      "Keyword Present in Meta Description": keyword.inDescription,
+      "Keyword Present in H1 Heading": keyword.inH1,
+      "Keyword Present in Opening 100 Words": keyword.inOpening,
+      "Keyword Present in URL": keyword.inSlug,
+      "Keyword Uses and Estimated Density": keyword.uses,
+    }));
+
+    report.sitemapFiles.forEach((file) => addField("Sitemap File", file, "Sitemaps", "Report link", `/sitemaps/${file}`));
+    report.missingFromSitemap.forEach((url) => addField("Sitemap Coverage Gap", url, "URLs missing from sitemap", "Missing URL", url));
+    report.unlisted.forEach((url) => addField("Unlisted Page", url, "Checked pages absent from sitemap", "Page URL", url));
+    report.aiBots.forEach(({ bot, status: botStatus }) => addField("AI Crawler Access", bot, "robots.txt crawler access", "Access status", botStatus));
+    report.competitors.forEach((competitor) => addField("Competitor", competitor, "Configured competitors", "Competitor website", competitor));
+    addField("Crawler Directive File", "robots.txt", "Robots directives", "File contents", report.robotsTxt);
+    addField("AI Guidance File", "llms.txt", "Optional AI guidance", "File contents", report.llmsTxt);
+
+    SECTIONS.forEach((section) => section.rows.forEach((values, rowIndex) => {
+      section.head.forEach((field, valueIndex) => addField(
+        "SEO Reference",
+        `${section.title} — ${rowIndex + 1}`,
+        `${section.title}: ${section.intro}`,
+        field,
+        values[valueIndex] ?? "",
+      ));
+    }));
+    GUIDE.forEach(([term, meaning]) => addField("SEO Glossary", term, "SEO terminology and interpretation", "Definition", meaning));
+    ROUTINE.forEach((item, index) => addField("Recommended SEO Workflow", `Step ${index + 1}`, "Release and maintenance routine", "Recommended action", item));
+    addField("Report Scope", "Scope and ownership", "Limitations and required follow-up", "Scope details", "This audit reads server-rendered HTML, response headers, sitemap entries and robots.txt. It does not include search volume, rankings, backlink analysis or browser-rendered performance data. Use Google Search Console, GA4 and PageSpeed Insights for those areas. Verify certifications and authorised-distributor status before making claims, and set NEXT_PUBLIC_SITE_URL to the final domain before building.");
+
+    const csv = [CSV_HEADERS.join(","), ...rows.map((row) => CSV_HEADERS.map((header) => csvCell(row[header])).join(","))].join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = downloadUrl;
+    anchor.download = `seo-report-${new Date(report.generatedAt).toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(downloadUrl);
+  };
+
   return (
     <div className="bg-mist pb-12 text-slate">
       <header className="bg-ink text-white">
-        <div className="container-x py-10">
-          <h1 className="text-3xl font-bold text-white!">{report.siteName} — Internal SEO audit</h1>
-          <p className="mt-2 break-words text-white/80">
-            Checked {report.pages.length} pages of <span className="mono">{report.siteUrl}</span> at {report.generatedAt}. Pages are fetched from the running server. Reload to run the checks again.
-          </p>
+        <div className="container-x flex flex-wrap items-start justify-between gap-4 py-10">
+          <div>
+            <h1 className="text-3xl font-bold text-white!">{report.siteName} — Internal SEO audit</h1>
+            <p className="mt-2 wrap-break-word text-white/80">
+              Checked {report.pages.length} pages of <span className="mono">{report.siteUrl}</span> at {report.generatedAt}. Pages are fetched from the running server. Reload to run the checks again.
+            </p>
+          </div>
+          <button type="button" onClick={downloadCsv} className="inline-flex items-center gap-2 border border-white/40 bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist cursor-pointer">
+            <Download size={16} aria-hidden /> Download complete report CSV
+          </button>
         </div>
       </header>
 
