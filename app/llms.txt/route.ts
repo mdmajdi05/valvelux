@@ -1,8 +1,10 @@
 import { SITE, abs, addressLine } from "@/lib/site";
-import { getBrands, getCategories, getIndustries, getPosts } from "@/lib/data";
-export const revalidate = 86400;
+import { getIndustries, getPosts } from "@/lib/data";
+import { getCatalogBrands, getCatalogCategories } from "@/lib/catalog";
+export const dynamic = "force-dynamic";
 
-export function GET() {
+export async function GET() {
+  const [categories, brands] = await Promise.all([getCatalogCategories(), getCatalogBrands()]);
   const L = (name: string, path: string, note?: string) => `- [${name}](${abs(path)})${note ? `: ${note}` : ""}`;
   const body = [
     `# ${SITE.name}`, "",
@@ -10,11 +12,11 @@ export function GET() {
     "Manufacturer and brand names identify the equipment a part relates to. They do not state an authorised distributor relationship.", "",
     "## Company", L("About", "/about"), L("Quality and compliance", "/quality-compliance"), L("Industries", "/industries"), L("FAQ", "/faq"), "",
     "## Catalogue", L("Product search", "/products", "search by part number, name, brand"), L("Categories", "/categories"), L("Brands", "/brands"),
-    ...getCategories().slice(0, 12).map((c) => L(c.name, `/categories/${c.slug}`, c.description.slice(0, 110))), "",
+    ...categories.slice(0, 12).map((c) => L(c.name, `/categories/${c.slug}`, c.description.slice(0, 110))), "",
     "## Industries", ...getIndustries().map((i) => L(i.name, `/industries/${i.slug}`)), "",
     "## Resources", L("Blog", "/blog"), ...getPosts().map((p) => L(p.title, `/blog/${p.slug}`)), "",
     "## Contact", `- Address: ${addressLine}`, `- Phone: ${SITE.phone}`, `- Email: ${SITE.email}`, L("Request a quote", "/request-a-quote"), "",
-    "## Optional", L("XML sitemap", "/sitemap.xml"), L("HTML sitemap", "/sitemap-html"), `- Brands listed: ${getBrands().length}`, "",
+    "## Optional", L("XML sitemap", "/sitemap.xml"), L("HTML sitemap", "/sitemap-html"), `- Brands listed: ${brands.length}`, "",
   ].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

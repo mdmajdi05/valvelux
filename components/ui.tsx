@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ChevronDown, ChevronRight, Activity, Cog, Cpu, Droplets, Factory, Fan, Flame, Gauge, Package, Plane, Settings, Ship, Shield, SlidersHorizontal, Wrench, Zap, CircleDot, Plug, type LucideIcon } from "lucide-react";
 import QuoteButton from "@/components/QuoteButton";
 import { abs } from "@/lib/site";
@@ -83,11 +82,20 @@ const TONES = [
   ["#283D50", "#547A91", "#E8A15B"], ["#132D3F", "#326A78", "#F1C56E"], ["#26344B", "#526E91", "#F08A24"],
 ];
 
-/** Category-specific icon artwork with a unique industrial palette; uses supplied photography when available. */
-export function CategoryArt({ slug, name, image, icon = "settings" }: { slug: string; name: string; image?: string; icon?: string }) {
-  if (image) return <Image src={image} alt={`${name} spare parts`} width={640} height={360} className="h-full w-full object-cover" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" />;
+const CATEGORY_ICON_RULES: [RegExp, LucideIcon][] = [
+  [/bearing|bushing|seal|gasket|fastener|hardware/i, CircleDot],
+  [/fuel|combust|burner|hot section|nozzle/i, Flame],
+  [/electrical|electronic|avionics|instrument|sensor|control|starter/i, Cpu],
+  [/hydraulic|valve|pump|fluid/i, Droplets],
+  [/compressor|turbine|engine|gear|accessor/i, Cog],
+  [/fan|blade|rotor|airfoil|airframe|aircraft|aerospace|aero|lm\d|ft\d|rb\d|frame/i, Plane],
+  [/filter|consumable|supply/i, Package],
+];
+
+/** Category-specific Lucide artwork with a unique industrial palette; source photos are intentionally not used. */
+export function CategoryArt({ slug, name, icon = "settings" }: { slug: string; name: string; icon?: string }) {
   const h = hash(slug); const [a, b, accent] = TONES[h % TONES.length];
-  const CategoryIcon = ICONS[icon] ?? Settings;
+  const CategoryIcon = CATEGORY_ICON_RULES.find(([re]) => re.test(`${name} ${slug}`))?.[1] ?? ICONS[icon] ?? Settings;
   return (
     <div role="img" aria-label={`${name} category illustration`} className="category-art relative grid h-full w-full place-items-center overflow-hidden" style={{ background: `radial-gradient(ellipse at 75% 20%, ${b} 0%, transparent 52%), linear-gradient(135deg, ${a}, #0B1D32)` }}>
       <span className="category-art__grid absolute inset-0" aria-hidden="true" />
@@ -106,7 +114,7 @@ export function CategoryArt({ slug, name, image, icon = "settings" }: { slug: st
 export function CategoryCard({ c }: { c: Category }) {
   return (
     <Link href={`/categories/${c.slug}`} className="group flex h-full min-h-96 flex-col border border-line bg-white transition-shadow hover:shadow-lg hover:shadow-navy-900/10">
-      <div className="aspect-video shrink-0 overflow-hidden bg-navy"><CategoryArt slug={c.slug} name={c.name} image={c.image} icon={c.icon} /></div>
+      <div className="aspect-video shrink-0 overflow-hidden bg-navy"><CategoryArt slug={c.slug} name={c.name} icon={c.icon} /></div>
       <div className="flex flex-1 flex-col p-5">
         <p className="flex items-center gap-2 text-xs font-medium text-ink-soft"><Icon name={c.icon} size={14} className="text-blue" />{c.group}</p>
         <h3 className="mt-2 line-clamp-2 min-h-14 text-lg font-bold group-hover:text-blue">{c.name}</h3>

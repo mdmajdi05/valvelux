@@ -1,4 +1,3 @@
 import { indexXml } from "@/lib/sitemap";
-export const dynamic = "force-static";
-export const revalidate = 3600;
-export function GET() { return new Response(indexXml(), { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } }); }
+export const dynamic = "force-dynamic";
+export async function GET() { return new Response(await indexXml(), { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } }); }

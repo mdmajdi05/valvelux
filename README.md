@@ -20,6 +20,10 @@ docker build -t Valvelux . && docker run -p 3000:3000 Valvelux
 `data/generated/slim/chunk-XXX.json` (list/search/sitemap rows) and `manifest.json`. Unit prices and stock quantities are dropped on purpose.
 Product pages are ISR (rendered on first request, cached 24h) so 50k+ URLs do not slow the build.
 
+## External catalog API (optional)
+
+Set `CATALOG_API_URL` to the catalog origin (or directly to its `/api/v1` path) and set `CATALOG_API_TOKEN` in the server `.env`. The token is sent only in server-side Bearer headers. Server Components request products, site categories and brands from the external API before rendering and use a complete API snapshot for up to five minutes. If the API is unconfigured or its full catalog fetch fails, the app serves the bundled fallback. If a later refresh fails, the last complete API snapshot remains available. The fallback keeps at most 20,000 products selected from the most-populated product categories and brands, and includes the site categories and brands represented by those products.
+
 ## Sitemaps
 
 `/sitemap.xml` is an index → `/sitemaps/pages.xml` + `/sitemaps/products-N.xml` (SITEMAP_CHUNK_SIZE per file, max 50,000).

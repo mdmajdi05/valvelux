@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
-import { getManifest, getSlimChunk } from "@/lib/data";
+import { getCatalogSnapshot } from "@/lib/catalog";
 import { PageHeader } from "@/components/ui";
 import { HTML_SITEMAP_PAGE_SIZE, productPageCount } from "@/lib/sitemap";
 
-export const revalidate = 86400;
-export const dynamicParams = true;
-export function generateStaticParams() { return []; }
+export const dynamic = "force-dynamic";
 type P = { params: Promise<{ page: string }> };
 
 export async function generateMetadata({ params }: P) {
@@ -17,14 +15,11 @@ export async function generateMetadata({ params }: P) {
 
 export default async function ProductIndex({ params }: P) {
   const n = Number((await params).page);
-  const total = productPageCount();
+  const total = await productPageCount();
   if (!Number.isInteger(n) || n < 1 || n > total) notFound();
-  const m = getManifest();
-  const start = (n - 1) * HTML_SITEMAP_PAGE_SIZE, end = Math.min(start + HTML_SITEMAP_PAGE_SIZE, m.total);
-  const rows: ReturnType<typeof getSlimChunk> = [];
-  for (let c = Math.floor(start / m.chunkSize); c <= Math.floor((end - 1) / m.chunkSize); c++) rows.push(...getSlimChunk(c));
-  const offset = Math.floor(start / m.chunkSize) * m.chunkSize;
-  const list = rows.slice(start - offset, end - offset);
+  const rows = (await getCatalogSnapshot()).rows;
+  const start = (n - 1) * HTML_SITEMAP_PAGE_SIZE, end = Math.min(start + HTML_SITEMAP_PAGE_SIZE, rows.length);
+  const list = rows.slice(start, end);
   return (
     <>
       <PageHeader title={`Part listing index, page ${n}`} crumbs={[{ name: "Sitemap", path: "/sitemap-html" }, { name: `Part listings ${n}`, path: `/sitemap-html/products/${n}` }]} />

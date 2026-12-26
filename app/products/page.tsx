@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { buildMetadata, itemListLd, webPageLd } from "@/lib/seo";
 import { PRODUCTS_FAQS } from "@/lib/faqs";
-import { getBrands, getCategories, queryProducts } from "@/lib/data";
+import { getCatalogBrands, getCatalogCategories, getCatalogProducts } from "@/lib/catalog";
 import { Faqs, JsonLd, PageHeader } from "@/components/ui";
 import ProductBrowser from "@/components/ProductBrowser";
 
@@ -18,8 +18,12 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 export default async function Products({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const state = { q: (sp.q ?? "").slice(0, 80), category: sp.category ?? "", brand: sp.brand ?? "", page: Math.max(Number(sp.page) || 1, 1) };
-  const initial = queryProducts({ ...state, category: state.category || undefined, brand: state.brand || undefined });
-  const cats = getCategories().map((c) => ({ slug: c.slug, name: c.name })), brands = getBrands().map((b) => ({ slug: b.slug, name: b.name }));
+  const [initial, catalogCategories, catalogBrands] = await Promise.all([
+    getCatalogProducts({ ...state, category: state.category || undefined, brand: state.brand || undefined }),
+    getCatalogCategories(),
+    getCatalogBrands(),
+  ]);
+  const cats = catalogCategories.map((c) => ({ slug: c.slug, name: c.name })), brands = catalogBrands.map((b) => ({ slug: b.slug, name: b.name }));
   return (
     <>
       <JsonLd data={[webPageLd("Products", "/products", base.description, "CollectionPage"), itemListLd("Part listings", initial.items.map((i) => ({ name: `${i.pn} ${i.t}`, path: `/products/${i.s}` })))]} />

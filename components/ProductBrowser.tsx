@@ -8,7 +8,7 @@ import QuoteButton from "@/components/QuoteButton";
 
 type Opt = { slug: string; name: string };
 type State = { q: string; category: string; brand: string; page: number };
-type Result = { items: SlimRow[]; hasMore: boolean };
+type Result = { items: SlimRow[]; hasMore: boolean; source?: "api" | "fallback" };
 
 export default function ProductBrowser({ categories, brands, lockCategory, lockBrand, initial, initialState, syncUrl }: {
   categories: Opt[]; brands: Opt[]; lockCategory?: string; lockBrand?: string; initial: Result; initialState: State; syncUrl?: boolean;
@@ -48,17 +48,18 @@ export default function ProductBrowser({ categories, brands, lockCategory, lockB
       </form>
 
       <div className="mt-6" aria-live="polite" aria-busy={isFetching}>
+        {data?.source === "fallback" && <p className="mb-4 text-xs text-ink-soft">Showing the local backup catalog because the external catalog API is unavailable or not configured.</p>}
         {isError ? (
           <p className="border border-red-200 bg-red-50 p-4 text-sm">Search failed. <button className="font-semibold underline" onClick={() => refetch()}>Try again</button></p>
         ) : items.length === 0 && !isFetching ? (
           s.q ? (
             <div className="mx-auto max-w-sm">
-              
+
               <article className="plate flex flex-col items-center p-6 text-center">
                 <span className="flex h-16 w-16 items-center justify-center bg-mist text-blue" aria-hidden>
                   <Package size={32} />
                 </span>
-                <h3 className="mono mt-4 max-w-full break-words text-lg font-bold text-ink">{s.q}</h3>
+                <h3 className="mono mt-4 max-w-full wrap-break-word text-lg font-bold text-ink">{s.q}</h3>
                 <p className="mt-1 text-xs text-ink-soft">Available by quotation</p>
                 <QuoteButton ctx={{ partNumber: s.q }} className="btn btn-primary mt-5 w-full" />
               </article>

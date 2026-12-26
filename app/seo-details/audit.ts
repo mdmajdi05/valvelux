@@ -1,4 +1,5 @@
-import { getBrands, getCategories, getIndustries, getManifest, getPosts, getSlimChunk } from "@/lib/data";
+import { getIndustries, getManifest, getPosts } from "@/lib/data";
+import { getCatalogSnapshot } from "@/lib/catalog";
 import { KEYWORD_MAP } from "@/lib/keywords";
 import { sitemapFiles, STATIC_PATHS, productPageCount } from "@/lib/sitemap";
 import { SITE, abs } from "@/lib/site";
@@ -282,9 +283,11 @@ export async function buildReport(origin = `http://127.0.0.1:${process.env.PORT 
     listed = children.flatMap((r) => (r.ok ? sitemapLocs(r.body) : []));
   }
 
-  const m = getManifest(), cats = getCategories(), brands = getBrands(), inds = getIndustries(), posts = getPosts();
+  const [catalog, m] = await Promise.all([getCatalogSnapshot(), Promise.resolve(getManifest())]);
+  const { categories: cats, brands } = catalog;
+  const inds = getIndustries(), posts = getPosts();
   const keywordPaths = [...new Set(KEYWORDS.map((k) => k.targetPath).filter(isRealPath))];
-  const firstProduct = getSlimChunk(0)[0];
+  const firstProduct = catalog.rows[0];
   const paths = [...new Set([
     ...STATIC_PATHS,
     ...keywordPaths,
@@ -334,7 +337,7 @@ export async function buildReport(origin = `http://127.0.0.1:${process.env.PORT 
   });
 
   const listedSet = new Set(listed.map((u) => normalizeUrl(u, SITE.url)));
-  const files = sitemapFiles();
+  const [files, productPages] = await Promise.all([sitemapFiles(), productPageCount()]);
   const of = (n: number, total = pages.length) => `${n} of ${total}`;
   const avgMs = pages.length ? Math.round(pages.reduce((s, p) => s + p.responseMs, 0) / pages.length) : 0;
 
@@ -365,7 +368,7 @@ export async function buildReport(origin = `http://127.0.0.1:${process.env.PORT 
       ["Product URLs (internal only)", m.total],
       ["Product shards", `${m.shards} × full, ${m.slimChunks} × slim`],
       ["Sitemap chunk size", `${m.chunkSize} URLs per file (Google limit 50,000)`],
-      ["Sitemap files / HTML product index pages", `${files.length} / ${productPageCount()}`],
+      ["Sitemap files / HTML product index pages", `${files.length} / ${productPages}`],
       ["Data built", m.generatedAt],
     ],
     sitemapFiles: files,

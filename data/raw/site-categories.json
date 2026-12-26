@@ -7,7 +7,7 @@
     "maker": "GE",
     "description": "Complete range of LM2500 gas generator and power turbine components including blades, nozzles, fuel manifolds, bearing housings, combustion liners, and lube oil modules for 30 MW class aero-derivative turbines.",
     "intro": "The LM2500 is a GE aero-derivative gas turbine used for power generation, mechanical drive and marine propulsion. Operators order parts for the gas generator and power turbine at planned inspections and after unscheduled events.",
-    "partCount": 5840,
+    "partCount": 6558,
     "image": "/images/categories/lm2500.jpg",
     "icon": "plane",
     "features": [
@@ -19,9 +19,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -32,7 +30,7 @@
     "maker": "GE",
     "description": "Gas generator and power turbine components for 45 MW class LM6000 engines — blades, vanes, fuel metering units, bearing assemblies, lube oil coolers, and combustion section hardware.",
     "intro": "The LM6000 is a GE aero-derivative gas turbine commonly used for power generation. Parts requests usually involve the compressor, hot section and fuel system, and need exact part numbers and configuration.",
-    "partCount": 4920,
+    "partCount": 6558,
     "image": "/images/categories/lm6000.jpg",
     "icon": "plane",
     "features": [
@@ -44,9 +42,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -57,7 +53,7 @@
     "maker": "Pratt & Whitney",
     "description": "Component requests for FT8 aero-derivative units, including combustion hardware, turbine airfoils, bearings and accessory drives.",
     "intro": "The FT8 is an aero-derivative gas turbine from Pratt & Whitney that has its roots in the JT8D engine family. Buyers usually need to confirm the configuration of the package before ordering.",
-    "partCount": 0,
+    "partCount": 6558,
     "image": "/images/platforms/ft8.svg",
     "icon": "cog",
     "features": [
@@ -69,9 +65,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -82,7 +76,7 @@
     "maker": "Rolls-Royce",
     "description": "Part-number sourcing for industrial RB211 gas turbines used in mechanical drive and power generation.",
     "intro": "The industrial RB211 is a Rolls-Royce gas turbine derived from the RB211 aero engine and used in mechanical drive and power generation duties. Sourcing depends on the exact build standard of the unit.",
-    "partCount": 0,
+    "partCount": 6558,
     "image": "/images/platforms/rb211.svg",
     "icon": "cog",
     "features": [
@@ -94,9 +88,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -107,7 +99,7 @@
     "maker": "GE",
     "description": "Spare part enquiries for GE Frame 5 heavy-duty gas turbines used in mechanical drive and power generation service.",
     "intro": "The Frame 5 is a long-serving GE heavy-duty gas turbine used for mechanical drive and power generation. Many units are decades old, so confirming current part numbers and any superseded numbers is a key step.",
-    "partCount": 0,
+    "partCount": 7224,
     "image": "/images/platforms/ge-frame-5.svg",
     "icon": "cog",
     "features": [
@@ -119,8 +111,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -132,7 +122,7 @@
     "maker": "GE",
     "description": "Hot gas path, combustion and control parts enquiries for GE Frame 6B turbines.",
     "intro": "The Frame 6B is a widely installed GE heavy-duty gas turbine. Requests commonly cover hot gas path and combustion inspection parts, together with control system spares.",
-    "partCount": 0,
+    "partCount": 7224,
     "image": "/images/platforms/ge-frame-6b.svg",
     "icon": "cog",
     "features": [
@@ -144,8 +134,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -157,7 +145,7 @@
     "maker": "GE",
     "description": "Part-number sourcing for GE Frame 7EA turbines, including hot gas path hardware, combustion parts and controls.",
     "intro": "The Frame 7EA is a GE heavy-duty gas turbine used in power plants. Combustion, hot gas path and major inspections drive most part requests.",
-    "partCount": 0,
+    "partCount": 7224,
     "image": "/images/platforms/ge-frame-7ea.svg",
     "icon": "cog",
     "features": [
@@ -169,8 +157,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -182,7 +168,7 @@
     "maker": "Solar Turbines",
     "description": "Combustion liners, turbine blade sets, fuel nozzles, compressor rotors, bearing housings, lube oil pumps, fuel control modules, and turbine nozzle rings for Solar Taurus, Titan, Mars, and Saturn platforms.",
     "intro": "Solar Turbines builds the Centaur, Taurus and Mars industrial gas turbine families, which are used widely in oil and gas and power service. Buyers should include the model and package serial number with every request.",
-    "partCount": 4560,
+    "partCount": 7224,
     "image": "/images/categories/solar.jpg",
     "icon": "settings",
     "features": [
@@ -194,8 +180,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -207,7 +191,7 @@
     "maker": "Pratt & Whitney Canada",
     "description": "Part-number sourcing for PT6A turboprop engines, including hot section, accessory and fuel system components.",
     "intro": "The PT6A is a Pratt & Whitney Canada turboprop family used widely in general aviation, regional and utility aircraft. Part requests should state the dash number, as hardware varies between series.",
-    "partCount": 0,
+    "partCount": 3625,
     "image": "/images/platforms/pt6a.svg",
     "icon": "plane",
     "features": [
@@ -218,9 +202,7 @@
       "Starter-generators"
     ],
     "categorySlugs": [
-      "aircraft-engine-parts",
       "engine-accessories",
-      "fuel-system-components",
       "aircraft-consumables"
     ]
   },
@@ -232,7 +214,7 @@
     "maker": "CFM International",
     "description": "Sourcing requests for CFM56 turbofan engine parts, including compressor and turbine hardware, seals and accessories.",
     "intro": "The CFM56 is a turbofan engine family from CFM International used on many narrow-body aircraft. Engine series and configuration matter, so provide the dash number and the IPC reference.",
-    "partCount": 0,
+    "partCount": 3625,
     "image": "/images/platforms/cfm56.svg",
     "icon": "plane",
     "features": [
@@ -243,9 +225,7 @@
       "Engine accessories"
     ],
     "categorySlugs": [
-      "aircraft-engine-parts",
       "engine-accessories",
-      "fuel-system-components",
       "aircraft-consumables"
     ]
   },
@@ -257,7 +237,7 @@
     "maker": "Pratt & Whitney",
     "description": "Sourcing requests for JT8D engine parts, including compressor, combustion and turbine hardware.",
     "intro": "The JT8D is a Pratt & Whitney turbofan family that powered many earlier narrow-body airliners and remains in service in some fleets. Supersession history is often important with this engine.",
-    "partCount": 0,
+    "partCount": 3625,
     "image": "/images/platforms/jt8d.svg",
     "icon": "plane",
     "features": [
@@ -268,9 +248,7 @@
       "Accessories"
     ],
     "categorySlugs": [
-      "aircraft-engine-parts",
       "engine-accessories",
-      "fuel-system-components",
       "aircraft-consumables"
     ]
   },
@@ -282,7 +260,7 @@
     "maker": "Rolls-Royce",
     "description": "Sourcing enquiries for the Allison T56 and 501-D turboprop families, including hot section, gearbox and accessory components.",
     "intro": "The T56 and its 501-D civil relative are turboprop engines originally developed by Allison and now supported by Rolls-Royce. They power military and some civil aircraft. Government buyers often work with NSNs and CAGE codes.",
-    "partCount": 0,
+    "partCount": 3625,
     "image": "/images/platforms/t56.svg",
     "icon": "plane",
     "features": [
@@ -293,9 +271,7 @@
       "Bearings & seals"
     ],
     "categorySlugs": [
-      "aircraft-engine-parts",
       "engine-accessories",
-      "fuel-system-components",
       "aircraft-consumables"
     ]
   },
@@ -307,7 +283,7 @@
     "maker": "",
     "description": "Stage 1 turbine blades, combustion section liners, compressor discharge seals, fuel injection nozzles, exhaust frames, and bearing supports for 65+ MW LM9000 platforms.",
     "intro": "",
-    "partCount": 3210,
+    "partCount": 6558,
     "image": "/images/categories/lm9000.jpg",
     "icon": "plane",
     "features": [
@@ -319,9 +295,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -332,7 +306,7 @@
     "maker": "",
     "description": "Intercooler core assemblies, power turbine blades, compressor bell mouths, fuel control valves, bearing housing kits, and lube oil filtration components for 100 MW class LMS100 engines.",
     "intro": "",
-    "partCount": 2180,
+    "partCount": 6558,
     "image": "/images/categories/lms100.jpg",
     "icon": "plane",
     "features": [
@@ -344,9 +318,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -357,7 +329,7 @@
     "maker": "",
     "description": "Marine gas turbine components including compressor impellers, fuel nozzles, oil sump seals, turbine nozzle rings, reduction gear bearings, and exhaust collectors for 5 MW LM500 platforms.",
     "intro": "",
-    "partCount": 1560,
+    "partCount": 6558,
     "image": "/images/categories/lm500.jpg",
     "icon": "anchor",
     "features": [
@@ -369,9 +341,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -382,7 +352,7 @@
     "maker": "",
     "description": "Compressor blades, turbine vanes, fuel manifolds, journal bearings, lube oil strainers, combustion seal rings, and accessory gearboxes for 15 MW class LM1600 turbines.",
     "intro": "",
-    "partCount": 1340,
+    "partCount": 6558,
     "image": "/images/categories/lm1600.jpg",
     "icon": "plane",
     "features": [
@@ -394,9 +364,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "engine-accessories",
-      "fuel-system-components",
-      "hot-stock"
+      "engine-accessories"
     ]
   },
   {
@@ -407,7 +375,7 @@
     "maker": "",
     "description": "Complete heavy-duty gas turbine parts for GE Frame 5, 6, 7, and 9 platforms including buckets, combustion liners, transition pieces, rotor blades, fuel nozzles, cross-fire tubes, and inlet guide vanes.",
     "intro": "",
-    "partCount": 8720,
+    "partCount": 7224,
     "image": "/images/categories/ge-frame.jpg",
     "icon": "settings",
     "features": [
@@ -419,8 +387,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -432,7 +398,7 @@
     "maker": "",
     "description": "Combustion liners, fuel nozzles, turbine blades, compressor vanes, power turbine discs, air intake filters, bearing assemblies, and lube oil coolers for Siemens SGT-100 through SGT-800 and SGT-A series.",
     "intro": "",
-    "partCount": 6450,
+    "partCount": 7224,
     "image": "/images/categories/siemens.jpg",
     "icon": "settings",
     "features": [
@@ -444,8 +410,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -457,7 +421,7 @@
     "maker": "",
     "description": "Combustion chambers, turbine blade sets, fuel nozzles, compressor stators, turbine inlet casings, heat recovery sections, and burner assemblies for Alstom GT8C2, GT11N2, GT13E2, GT24, and GT26 platforms.",
     "intro": "",
-    "partCount": 3890,
+    "partCount": 7224,
     "image": "/images/categories/alstom.jpg",
     "icon": "settings",
     "features": [
@@ -469,8 +433,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -482,7 +444,7 @@
     "maker": "",
     "description": "Combustion liners, turbine blade assemblies, fuel nozzle sets, compressor stators, bearing housings, lube oil modules, transition pieces, and inlet guide vanes for Ansaldo AE64.3A, AE94.2, and AE94.3A turbines.",
     "intro": "",
-    "partCount": 2740,
+    "partCount": 7224,
     "image": "/images/categories/ansaldo.jpg",
     "icon": "settings",
     "features": [
@@ -494,8 +456,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -507,7 +467,7 @@
     "maker": "",
     "description": "Turbine blades, combustion chambers, fuel systems, bearing assemblies, and control system components for Rolls-Royce industrial and marine gas turbines including Avon, RB211, Trent, and MT30 platforms.",
     "intro": "",
-    "partCount": 3120,
+    "partCount": 7224,
     "image": "/images/categories/rolls-royce.jpg",
     "icon": "settings",
     "features": [
@@ -519,8 +479,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "hot-stock",
-      "fuel-system-components",
       "avionics-components"
     ]
   },
@@ -532,7 +490,7 @@
     "maker": "",
     "description": "Stage 1-4 turbine blades and nozzle guide vanes in various metallurgies including directionally solidified and single-crystal alloys. Complete shroud assemblies, dampers, and vane segments for all major OEM platforms.",
     "intro": "",
-    "partCount": 12400,
+    "partCount": 5148,
     "image": "/images/categories/blades.jpg",
     "icon": "activity",
     "features": [
@@ -543,8 +501,7 @@
       "Vane segment sets"
     ],
     "categorySlugs": [
-      "turbine-engine-components",
-      "hot-stock"
+      "turbine-engine-components"
     ]
   },
   {
@@ -555,7 +512,7 @@
     "maker": "",
     "description": "Combustion liner assemblies, cross-fire tubes, end covers, fuel nozzle tips, combustion baskets, primary and secondary zone liners, spark plug igniters, flame detectors, and combustion casing seal rings.",
     "intro": "",
-    "partCount": 8930,
+    "partCount": 5148,
     "image": "/images/categories/combustion.jpg",
     "icon": "flame",
     "features": [
@@ -566,31 +523,7 @@
       "Flame detector sensor assemblies"
     ],
     "categorySlugs": [
-      "turbine-engine-components",
-      "hot-stock"
-    ]
-  },
-  {
-    "id": "cat-fuel-systems",
-    "name": "Fuel Systems & Injection",
-    "slug": "fuel-systems",
-    "group": "Turbine Hot Gas Path",
-    "maker": "",
-    "description": "High-pressure fuel pumps, metering valves, manifold distribution blocks, nozzle adapter gaskets, pressure regulators, duplex filter elements, line couplings, shut-off valve actuators, and flow dividers.",
-    "intro": "",
-    "partCount": 5670,
-    "image": "/images/categories/fuel-systems.jpg",
-    "icon": "fuel",
-    "features": [
-      "High-pressure fuel pump assemblies",
-      "Fuel metering valve assemblies",
-      "Fuel manifold distribution blocks",
-      "Fuel pressure regulator assemblies",
-      "Fuel shut-off valve actuators"
-    ],
-    "categorySlugs": [
-      "fuel-system-components",
-      "hot-stock"
+      "turbine-engine-components"
     ]
   },
   {
@@ -601,7 +534,7 @@
     "maker": "",
     "description": "Transition piece assemblies connecting combustors to turbine inlets, exhaust ducts, diffuser sections, and connecting hardware for can-annular combustion systems across all heavy-duty gas turbine frames.",
     "intro": "",
-    "partCount": 2340,
+    "partCount": 5148,
     "image": "/images/categories/transition.jpg",
     "icon": "settings",
     "features": [
@@ -612,8 +545,7 @@
       "Expansion joint assemblies"
     ],
     "categorySlugs": [
-      "turbine-engine-components",
-      "hot-stock"
+      "turbine-engine-components"
     ]
   },
   {
@@ -624,7 +556,7 @@
     "maker": "",
     "description": "GE Speedtronic Mark V, Mark VI, and Mark VIe control cards, I/O processors, power supplies, servo driver boards, relay modules, analog input modules, and safety over-ride boards for turbine control systems.",
     "intro": "",
-    "partCount": 7890,
+    "partCount": 2076,
     "image": "/images/categories/control-systems.jpg",
     "icon": "cpu",
     "features": [
@@ -635,8 +567,7 @@
       "I/O processor boards"
     ],
     "categorySlugs": [
-      "avionics-components",
-      "electrical-components"
+      "avionics-components"
     ]
   },
   {
@@ -647,7 +578,7 @@
     "maker": "",
     "description": "Proximity probes, vibration monitors, interface modules, position monitors, extension cables, velocity sensors, temperature monitors, and power supply modules for Bently Nevada 3300 and 3500 series monitoring systems.",
     "intro": "",
-    "partCount": 4560,
+    "partCount": 2076,
     "image": "/images/categories/bently-nevada.jpg",
     "icon": "radio",
     "features": [
@@ -669,7 +600,7 @@
     "maker": "",
     "description": "RTD temperature sensors, pressure transmitters, speed pick-up sensors, flame scanners, vibration accelerometers, thermocouple harnesses, level transmitters, flow meters, gas detectors, and position feedback sensors.",
     "intro": "",
-    "partCount": 6811,
+    "partCount": 2076,
     "image": "/images/categories/sensors.jpg",
     "icon": "activity",
     "features": [
@@ -684,28 +615,6 @@
     ]
   },
   {
-    "id": "cat-actuators",
-    "name": "Actuators & Servo Valves",
-    "slug": "actuators",
-    "group": "Control & Monitoring",
-    "maker": "",
-    "description": "Hydraulic and pneumatic actuators, servo valves, electro-hydraulic converters, proportional control valves, and positioner assemblies for steam turbine and gas turbine inlet guide vane and fuel control applications.",
-    "intro": "",
-    "partCount": 3450,
-    "image": "/categories/actuators.jpg",
-    "icon": "settings",
-    "features": [
-      "Hydraulic actuator assemblies",
-      "Servo valve assemblies",
-      "Electro-hydraulic converters",
-      "Proportional control valves",
-      "Positioner feedback assemblies"
-    ],
-    "categorySlugs": [
-      "hydraulic-components"
-    ]
-  },
-  {
     "id": "cat-bearings-seals",
     "name": "Bearings & Seals",
     "slug": "bearings-seals",
@@ -713,7 +622,7 @@
     "maker": "",
     "description": "Tilting pad journal bearings, tapered land thrust bearings, carbon seal rings, labyrinth seal segments, bearing housing o-ring kits, oil deflector seals, bearing isolators, and ball bearing assemblies.",
     "intro": "",
-    "partCount": 9230,
+    "partCount": 3625,
     "image": "/images/categories/bearings.jpg",
     "icon": "thermometer",
     "features": [
@@ -736,7 +645,7 @@
     "maker": "",
     "description": "Lube oil pumps, coolers, filter elements, strainers, scavenge pumps, oil level regulators, cooling fans, radiator cores, thermostatic valves, and oil mist eliminators for turbine lube oil systems.",
     "intro": "",
-    "partCount": 4890,
+    "partCount": 3625,
     "image": "/images/categories/lube-oil.jpg",
     "icon": "settings",
     "features": [
@@ -759,7 +668,7 @@
     "maker": "",
     "description": "Air intake filter housings, filter elements, inlet ducting, silencer assemblies, evaporative cooling media, anti-icing systems, bell mouth assemblies, and compressor inlet screens for gas turbine air intake systems.",
     "intro": "",
-    "partCount": 3210,
+    "partCount": 7363,
     "image": "/images/categories/air-inlet.jpg",
     "icon": "settings",
     "features": [
@@ -782,7 +691,7 @@
     "maker": "",
     "description": "GE turbine control modules including I/O processors, power supply modules, terminal boards, servo drivers, relay modules, pulse processors, and accessory components for Mark V, VI, and VIe distributed control systems.",
     "intro": "",
-    "partCount": 5670,
+    "partCount": 2076,
     "image": "/images/categories/ge-modules.jpg",
     "icon": "cpu",
     "features": [
@@ -793,30 +702,7 @@
       "Pulse processor modules"
     ],
     "categorySlugs": [
-      "avionics-components",
-      "electrical-components"
-    ]
-  },
-  {
-    "id": "cat-generator",
-    "name": "Generator & Excitation Parts",
-    "slug": "generator",
-    "group": "Power Generation & Auxiliary",
-    "maker": "",
-    "description": "Generator rotor windings, stator bars, excitation system modules, brushless exciters, AVR cards, rectifier assemblies, collector rings, and generator protection relays for turbine-driven generators.",
-    "intro": "",
-    "partCount": 4320,
-    "image": "/images/categories/generator.jpg",
-    "icon": "zap",
-    "features": [
-      "Generator rotor windings",
-      "Stator bar assemblies",
-      "Excitation system modules",
-      "AVR control cards",
-      "Generator protection relays"
-    ],
-    "categorySlugs": [
-      "electrical-components"
+      "avionics-components"
     ]
   },
   {
@@ -827,7 +713,7 @@
     "maker": "",
     "description": "Heat recovery steam generator components including economizer sections, evaporator coils, superheater assemblies, duct burners, diverter dampers, feedwater heaters, and steam drum internals for combined cycle plants.",
     "intro": "",
-    "partCount": 2980,
+    "partCount": 5148,
     "image": "/images/categories/hrsg.jpg",
     "icon": "settings",
     "features": [
@@ -849,7 +735,7 @@
     "maker": "",
     "description": "Turbine protection relays, emergency shutdown systems, overspeed protection devices, fire detection systems, gas detection sensors, vibration trip modules, and safety instrumented system components.",
     "intro": "",
-    "partCount": 3450,
+    "partCount": 2076,
     "image": "/images/categories/protection.jpg",
     "icon": "shield",
     "features": [
@@ -860,8 +746,7 @@
       "Safety instrumented system modules"
     ],
     "categorySlugs": [
-      "avionics-components",
-      "electrical-components"
+      "avionics-components"
     ]
   },
   {
@@ -872,7 +757,7 @@
     "maker": "",
     "description": "NATO Stock Number (NSN) referenced parts with full traceability and mil-spec compliance. Covers aircraft, marine, and industrial turbine applications with 13-digit NSN identification and complete documentation.",
     "intro": "",
-    "partCount": 15600,
+    "partCount": 16514,
     "image": "/images/categories/nsn.jpg",
     "icon": "hash",
     "features": [
@@ -896,7 +781,7 @@
     "maker": "",
     "description": "Commercial and Government Entity (CAGE) code referenced parts from qualified manufacturers. Each part is traceable to its original CAGE code with full certification and conformance documentation.",
     "intro": "",
-    "partCount": 12300,
+    "partCount": 16514,
     "image": "/images/categories/cage.jpg",
     "icon": "badgecheck",
     "features": [
@@ -920,7 +805,7 @@
     "maker": "",
     "description": "Hard-to-find and discontinued turbine parts for legacy platforms including older Speedtronic components, discontinued combustion hardware, obsolete Mark V cards, and legacy control system modules.",
     "intro": "",
-    "partCount": 8900,
+    "partCount": 7224,
     "image": "/images/categories/obsolete.jpg",
     "icon": "package",
     "features": [
@@ -932,30 +817,7 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "avionics-components",
-      "hot-stock"
-    ]
-  },
-  {
-    "id": "cat-hot-stock",
-    "name": "Hot Stock / Quick-Ship Items",
-    "slug": "hot-stock",
-    "group": "Procurement Services",
-    "maker": "",
-    "description": "High-demand turbine parts available for immediate dispatch. Pre-inspected, fully documented, and ready to ship within 24 hours. Covers all major OEM platforms and part categories for urgent requirements.",
-    "intro": "",
-    "partCount": 4500,
-    "image": "/images/categories/hot-stock.jpg",
-    "icon": "zap",
-    "features": [
-      "24-hour dispatch ready",
-      "Pre-inspected inventory",
-      "Full documentation included",
-      "All OEM platforms covered",
-      "Priority handling & shipping"
-    ],
-    "categorySlugs": [
-      "hot-stock"
+      "avionics-components"
     ]
   },
   {
@@ -966,7 +828,7 @@
     "maker": "",
     "description": "Cross-reference parts interchangeable across multiple OEM specifications. Find equivalent parts from different manufacturers with guaranteed fit, form, and function compatibility for turbine maintenance and repair.",
     "intro": "",
-    "partCount": 7800,
+    "partCount": 6558,
     "image": "/images/categories/cross-ref.jpg",
     "icon": "search",
     "features": [
@@ -978,7 +840,6 @@
     ],
     "categorySlugs": [
       "turbine-engine-components",
-      "aircraft-engine-parts",
       "engine-accessories"
     ]
   },
@@ -990,7 +851,7 @@
     "maker": "",
     "description": "AADF Testers / Simulators — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1477,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -1012,7 +873,7 @@
     "maker": "",
     "description": "ADS-B Testers / UAT Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 214,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -1034,7 +895,7 @@
     "maker": "",
     "description": "Air Data Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 695,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -1056,7 +917,7 @@
     "maker": "",
     "description": "Aircraft Environmental Control — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 531,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -1078,7 +939,7 @@
     "maker": "",
     "description": "Altimeter Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1174,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -1100,7 +961,7 @@
     "maker": "",
     "description": "Altitude Encoders / Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 499,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "cpu",
     "features": [
@@ -1122,7 +983,7 @@
     "maker": "",
     "description": "Antenna Analyzers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 808,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "thermometer",
     "features": [
@@ -1144,7 +1005,7 @@
     "maker": "",
     "description": "Automated Test (ATE) Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 473,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "package",
     "features": [
@@ -1166,7 +1027,7 @@
     "maker": "",
     "description": "Autopilot Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 218,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "search",
     "features": [
@@ -1188,7 +1049,7 @@
     "maker": "",
     "description": "Avionics — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 496,
+    "partCount": 11227,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "hash",
     "features": [
@@ -1211,7 +1072,7 @@
     "maker": "",
     "description": "Balancer / Analyzers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1186,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "fuel",
     "features": [
@@ -1233,7 +1094,7 @@
     "maker": "",
     "description": "Battery Charger Analyzer — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 400,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -1255,7 +1116,7 @@
     "maker": "",
     "description": "Bonding Meters / Resistance Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1447,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -1277,7 +1138,7 @@
     "maker": "",
     "description": "Borescope / Fiberscope Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 809,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -1299,7 +1160,7 @@
     "maker": "",
     "description": "Cable Tester / TDR Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1117,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -1321,7 +1182,7 @@
     "maker": "",
     "description": "Calibration Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1433,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -1343,7 +1204,7 @@
     "maker": "",
     "description": "Chromameters & Spectroradiometers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1487,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -1365,7 +1226,7 @@
     "maker": "",
     "description": "Circuit Board Testers / Trackers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 815,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "cpu",
     "features": [
@@ -1387,7 +1248,7 @@
     "maker": "",
     "description": "Comm Service Monitors — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1034,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "thermometer",
     "features": [
@@ -1409,7 +1270,7 @@
     "maker": "",
     "description": "Connectors / Fitting / Adapters — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 754,
+    "partCount": 11366,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "package",
     "features": [
@@ -1432,7 +1293,7 @@
     "maker": "",
     "description": "Crimping Tools — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1357,
+    "partCount": 11366,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "search",
     "features": [
@@ -1455,7 +1316,7 @@
     "maker": "",
     "description": "Databus Analyzers / Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 240,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "hash",
     "features": [
@@ -1477,7 +1338,7 @@
     "maker": "",
     "description": "DME Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1403,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "fuel",
     "features": [
@@ -1499,7 +1360,7 @@
     "maker": "",
     "description": "Eddy Current Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 813,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -1521,7 +1382,7 @@
     "maker": "",
     "description": "ELT Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1458,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -1543,7 +1404,7 @@
     "maker": "",
     "description": "Engine Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1225,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -1554,8 +1415,7 @@
       "Trade-in accepted"
     ],
     "categorySlugs": [
-      "aircraft-spare-parts",
-      "aircraft-engine-parts"
+      "aircraft-spare-parts"
     ]
   },
   {
@@ -1566,7 +1426,7 @@
     "maker": "",
     "description": "FDR / CVR Flight Recorders — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1127,
+    "partCount": 11227,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -1589,7 +1449,7 @@
     "maker": "",
     "description": "Flight Control Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 830,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -1611,7 +1471,7 @@
     "maker": "",
     "description": "Flight Data Readouts — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 784,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -1633,7 +1493,7 @@
     "maker": "",
     "description": "Flight Management Computer — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 633,
+    "partCount": 11227,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "cpu",
     "features": [
@@ -1656,7 +1516,7 @@
     "maker": "",
     "description": "Frequency / Universal Counter Units — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1441,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "thermometer",
     "features": [
@@ -1678,7 +1538,7 @@
     "maker": "",
     "description": "Fuel Quantity Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1295,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "package",
     "features": [
@@ -1689,8 +1549,7 @@
       "Trade-in accepted"
     ],
     "categorySlugs": [
-      "aircraft-spare-parts",
-      "fuel-system-components"
+      "aircraft-spare-parts"
     ]
   },
   {
@@ -1701,7 +1560,7 @@
     "maker": "",
     "description": "GPS and GNSS Receivers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 802,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "search",
     "features": [
@@ -1723,7 +1582,7 @@
     "maker": "",
     "description": "GPS Satellite Simulators — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1352,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "hash",
     "features": [
@@ -1745,7 +1604,7 @@
     "maker": "",
     "description": "GPS Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 531,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "fuel",
     "features": [
@@ -1767,7 +1626,7 @@
     "maker": "",
     "description": "Ground Station Simulators — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 294,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -1789,7 +1648,7 @@
     "maker": "",
     "description": "Ground Test Equipment — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1502,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -1811,7 +1670,7 @@
     "maker": "",
     "description": "Hand Tools — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 711,
+    "partCount": 11366,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -1834,7 +1693,7 @@
     "maker": "",
     "description": "Headset Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 581,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -1856,7 +1715,7 @@
     "maker": "",
     "description": "Hot Bonders — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 542,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -1878,7 +1737,7 @@
     "maker": "",
     "description": "Insulation / Continuity Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 722,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -1900,7 +1759,7 @@
     "maker": "",
     "description": "Landing Gear Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 957,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "cpu",
     "features": [
@@ -1911,8 +1770,7 @@
       "Trade-in accepted"
     ],
     "categorySlugs": [
-      "aircraft-spare-parts",
-      "landing-gear-components"
+      "aircraft-spare-parts"
     ]
   },
   {
@@ -1923,7 +1781,7 @@
     "maker": "",
     "description": "Laser Wire Markers / Strippers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 242,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "thermometer",
     "features": [
@@ -1945,7 +1803,7 @@
     "maker": "",
     "description": "Leak Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1021,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "package",
     "features": [
@@ -1967,7 +1825,7 @@
     "maker": "",
     "description": "Loop Resistance Testers (LRT) — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 539,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "search",
     "features": [
@@ -1989,7 +1847,7 @@
     "maker": "",
     "description": "Megohmmeter — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1236,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "hash",
     "features": [
@@ -2011,7 +1869,7 @@
     "maker": "",
     "description": "Microwave Simulator / Analyzers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1608,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "fuel",
     "features": [
@@ -2033,7 +1891,7 @@
     "maker": "",
     "description": "Multifunction Flightline Test Set — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1622,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -2055,7 +1913,7 @@
     "maker": "",
     "description": "Multimeters — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1535,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -2077,7 +1935,7 @@
     "maker": "",
     "description": "NAV/COMM Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1022,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -2099,7 +1957,7 @@
     "maker": "",
     "description": "NDT Inspection Systems — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1610,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -2121,7 +1979,7 @@
     "maker": "",
     "description": "Onboard Flight Data System — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1369,
+    "partCount": 11227,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -2144,7 +2002,7 @@
     "maker": "",
     "description": "Optical Time Domain Reflectometers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1158,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -2166,7 +2024,7 @@
     "maker": "",
     "description": "Oscilloscope — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1304,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "cpu",
     "features": [
@@ -2188,7 +2046,7 @@
     "maker": "",
     "description": "Parts & Accessories — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 464,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "thermometer",
     "features": [
@@ -2210,7 +2068,7 @@
     "maker": "",
     "description": "Pitot Static Adapters — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 565,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "package",
     "features": [
@@ -2232,7 +2090,7 @@
     "maker": "",
     "description": "Pitot Static Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 823,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "search",
     "features": [
@@ -2254,7 +2112,7 @@
     "maker": "",
     "description": "Portable Data Loader / Transfer Interface Units — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 615,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "hash",
     "features": [
@@ -2276,7 +2134,7 @@
     "maker": "",
     "description": "Portable Load Banks — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 827,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "fuel",
     "features": [
@@ -2298,7 +2156,7 @@
     "maker": "",
     "description": "Power Analyzers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1106,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -2320,7 +2178,7 @@
     "maker": "",
     "description": "Power Supply / Starters — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1203,
+    "partCount": 10561,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -2332,8 +2190,7 @@
     ],
     "categorySlugs": [
       "aircraft-spare-parts",
-      "engine-accessories",
-      "electrical-components"
+      "engine-accessories"
     ]
   },
   {
@@ -2344,7 +2201,7 @@
     "maker": "",
     "description": "Precision Track Selector — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 932,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -2366,7 +2223,7 @@
     "maker": "",
     "description": "Pressure Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 628,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -2388,7 +2245,7 @@
     "maker": "",
     "description": "Purging System — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 601,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -2410,7 +2267,7 @@
     "maker": "",
     "description": "Quick Access Recorders — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 642,
+    "partCount": 11227,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -2433,7 +2290,7 @@
     "maker": "",
     "description": "Radar Altimeters — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 415,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "cpu",
     "features": [
@@ -2455,7 +2312,7 @@
     "maker": "",
     "description": "Radar Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 566,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "thermometer",
     "features": [
@@ -2477,7 +2334,7 @@
     "maker": "",
     "description": "RF Wattmeters — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1049,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "package",
     "features": [
@@ -2499,7 +2356,7 @@
     "maker": "",
     "description": "SELCAL Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 265,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "search",
     "features": [
@@ -2521,7 +2378,7 @@
     "maker": "",
     "description": "Sight Compasses — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1163,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "hash",
     "features": [
@@ -2543,7 +2400,7 @@
     "maker": "",
     "description": "Signal Generator — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 811,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "fuel",
     "features": [
@@ -2565,7 +2422,7 @@
     "maker": "",
     "description": "Spectrum / Network Analyzers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 351,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -2587,7 +2444,7 @@
     "maker": "",
     "description": "Stormscope Analyzers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 529,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -2609,7 +2466,7 @@
     "maker": "",
     "description": "Strobe Light Testers / Measuring Guns — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1011,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -2631,7 +2488,7 @@
     "maker": "",
     "description": "Swaging Machine — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 649,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -2653,7 +2510,7 @@
     "maker": "",
     "description": "TACAN Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1614,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -2675,7 +2532,7 @@
     "maker": "",
     "description": "Tachometers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1336,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -2697,7 +2554,7 @@
     "maker": "",
     "description": "TCAS Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1618,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "cpu",
     "features": [
@@ -2719,7 +2576,7 @@
     "maker": "",
     "description": "Temperature Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 691,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "thermometer",
     "features": [
@@ -2741,7 +2598,7 @@
     "maker": "",
     "description": "Tensiometer Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 689,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "package",
     "features": [
@@ -2763,7 +2620,7 @@
     "maker": "",
     "description": "Test Equipment — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1100,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "search",
     "features": [
@@ -2785,7 +2642,7 @@
     "maker": "",
     "description": "Thermometers / Temperature Sensors — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1354,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "hash",
     "features": [
@@ -2807,7 +2664,7 @@
     "maker": "",
     "description": "Tooling — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 376,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "fuel",
     "features": [
@@ -2829,7 +2686,7 @@
     "maker": "",
     "description": "Torque Wrenches — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1675,
+    "partCount": 11366,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -2852,7 +2709,7 @@
     "maker": "",
     "description": "Transponder / ADS-B Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 208,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "radio",
     "features": [
@@ -2874,7 +2731,7 @@
     "maker": "",
     "description": "ULB / Ultrasonic Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1408,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "activity",
     "features": [
@@ -2896,7 +2753,7 @@
     "maker": "",
     "description": "Vibration Analyzer / Balancer Test Sets — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1409,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "settings",
     "features": [
@@ -2918,7 +2775,7 @@
     "maker": "",
     "description": "Visual Fault Locator — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1081,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "zap",
     "features": [
@@ -2940,7 +2797,7 @@
     "maker": "",
     "description": "Wire & Cable Testers — Buy, rent, or lease new and refurbished units from leading manufacturers. Certified, calibrated, and ready for immediate deployment.",
     "intro": "",
-    "partCount": 1359,
+    "partCount": 9151,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "shield",
     "features": [
@@ -2962,7 +2819,7 @@
     "maker": "",
     "description": "Hot gas path blades, combustion components, turbine assemblies and rotating parts for industrial and aero-derivative gas turbines.",
     "intro": "",
-    "partCount": 25665,
+    "partCount": 5148,
     "image": "/images/categories/hot-gas-path.jpg",
     "icon": "flame",
     "features": [
@@ -2973,8 +2830,7 @@
       "OEM part-number cross-reference"
     ],
     "categorySlugs": [
-      "turbine-engine-components",
-      "hot-stock"
+      "turbine-engine-components"
     ]
   },
   {
@@ -2985,7 +2841,7 @@
     "maker": "",
     "description": "Compressor elements, impellers, casings, air compressors, pumps and overhaul kits for turbine auxiliary systems.",
     "intro": "",
-    "partCount": 1287,
+    "partCount": 6558,
     "image": "/images/part-turbofan.jpg",
     "icon": "cog",
     "features": [
@@ -3001,29 +2857,6 @@
     ]
   },
   {
-    "id": "cat-valves-actuators",
-    "name": "Valves & Actuators",
-    "slug": "valves-actuators",
-    "group": "Turbine Spare Parts",
-    "maker": "",
-    "description": "Control valves, solenoid valves, relief devices, positioners, actuators and flow-control components for turbine systems.",
-    "intro": "",
-    "partCount": 1514,
-    "image": "/images/categories/fuel-systems.jpg",
-    "icon": "sliders",
-    "features": [
-      "Control & throttle valves",
-      "Solenoid and relief valves",
-      "Valve positioners & controllers",
-      "Actuators & air cylinders",
-      "Valve repair kits"
-    ],
-    "categorySlugs": [
-      "hydraulic-components",
-      "fuel-system-components"
-    ]
-  },
-  {
     "id": "cat-automation-controls",
     "name": "Automation & Controls",
     "slug": "automation-controls",
@@ -3031,7 +2864,7 @@
     "maker": "",
     "description": "PLCs, control cards, drives, relays, protection systems, monitoring panels and industrial networking for turbine plants.",
     "intro": "",
-    "partCount": 5372,
+    "partCount": 2076,
     "image": "/images/categories/control-systems.jpg",
     "icon": "cpu",
     "features": [
@@ -3042,8 +2875,7 @@
       "HMI terminals & industrial switches"
     ],
     "categorySlugs": [
-      "avionics-components",
-      "electrical-components"
+      "avionics-components"
     ]
   },
   {
@@ -3054,7 +2886,7 @@
     "maker": "",
     "description": "Probes, sensors, transmitters, gauges, flow meters, analysers and flame detection equipment for turbine monitoring.",
     "intro": "",
-    "partCount": 5948,
+    "partCount": 2076,
     "image": "/images/categories/sensors.jpg",
     "icon": "gauge",
     "features": [
@@ -3069,28 +2901,6 @@
     ]
   },
   {
-    "id": "cat-electrical-motors",
-    "name": "Electrical & Motors",
-    "slug": "electrical-motors",
-    "group": "Turbine Spare Parts",
-    "maker": "",
-    "description": "Electric motors, breakers, contactors, transformers, batteries, chargers and power supplies for turbine auxiliaries.",
-    "intro": "",
-    "partCount": 792,
-    "image": "/images/categories/generator.jpg",
-    "icon": "zap",
-    "features": [
-      "AC & DC motors",
-      "Circuit breakers & MCCBs",
-      "Contactors & starters",
-      "Transformers & batteries",
-      "Power supplies & electrical components"
-    ],
-    "categorySlugs": [
-      "electrical-components"
-    ]
-  },
-  {
     "id": "cat-mechanical-transmission-bearings",
     "name": "Mechanical Power Transmission",
     "slug": "mechanical-transmission-bearings",
@@ -3098,7 +2908,7 @@
     "maker": "",
     "description": "Bearings, gearboxes, couplings, reducers, shafts and conveyor components for turbine drive trains.",
     "intro": "",
-    "partCount": 5787,
+    "partCount": 1410,
     "image": "/images/categories/bearings.jpg",
     "icon": "rotate",
     "features": [
@@ -3120,7 +2930,7 @@
     "maker": "",
     "description": "Filters, filter elements, seals, gaskets, O-rings, service kits and lubricants for turbine maintenance.",
     "intro": "",
-    "partCount": 4465,
+    "partCount": 2215,
     "image": "/images/categories/lube-oil.jpg",
     "icon": "shield",
     "features": [
@@ -3142,7 +2952,7 @@
     "maker": "",
     "description": "Tube fittings, unions, adapters, nipples, ferrules, bulkheads and instrument piping for turbine installations.",
     "intro": "",
-    "partCount": 2462,
+    "partCount": 2215,
     "image": "/images/categories/air-inlet.jpg",
     "icon": "pipette",
     "features": [
@@ -3153,8 +2963,7 @@
       "Instrument piping components"
     ],
     "categorySlugs": [
-      "aircraft-consumables",
-      "fuel-system-components"
+      "aircraft-consumables"
     ]
   },
   {
@@ -3165,7 +2974,7 @@
     "maker": "",
     "description": "Magnetic and Hall-effect speed sensors, tachometer transducers, passive speed pick-ups, bi-directional sensors, and Tachtrol / TachPak tachometer systems for turbine and rotating-equipment speed monitoring.",
     "intro": "",
-    "partCount": 263,
+    "partCount": 2076,
     "image": "/images/categories/sensors.jpg",
     "icon": "gauge",
     "features": [
@@ -3187,7 +2996,7 @@
     "maker": "",
     "description": "Windows, lenses, mirrors, apertures, spacer cells, lamps, photomultiplier tubes, and photodiode assemblies for process analyzer optical benches and sample cells.",
     "intro": "",
-    "partCount": 66,
+    "partCount": 2076,
     "image": "/images/categories/sensors.jpg",
     "icon": "search",
     "features": [
@@ -3209,7 +3018,7 @@
     "maker": "",
     "description": "Sample conditioning and calibration parts for process analyzers: dryers, moisture generators, aspirators, capillary sets, flow restrictors, separators, manifolds, and calibration gas kits.",
     "intro": "",
-    "partCount": 59,
+    "partCount": 2076,
     "image": "/images/categories/fuel-systems.jpg",
     "icon": "fuel",
     "features": [
@@ -3231,7 +3040,7 @@
     "maker": "",
     "description": "Screws, set screws, washers, locknuts, springs, retaining clips, mounting brackets, housings, spacers, and inserts for turbine and instrument assemblies.",
     "intro": "",
-    "partCount": 28,
+    "partCount": 2215,
     "image": "/images/categories/bearings.jpg",
     "icon": "settings",
     "features": [
@@ -3253,7 +3062,7 @@
     "maker": "",
     "description": "Aerodyne Controls centrifuge assemblies, free-fall, shut-off and linear acceleration switches, rail launchers, and TO-5 / TO-18 extended components for aerospace, marine and defense applications.",
     "intro": "",
-    "partCount": 10,
+    "partCount": 11227,
     "image": "/images/categories/aviation-test.jpg",
     "icon": "plane",
     "features": [
@@ -3269,28 +3078,6 @@
     ]
   },
   {
-    "id": "cat-heaters-thermal",
-    "name": "Heaters & Thermal Control",
-    "slug": "heaters-thermal-control",
-    "group": "Turbine Spare Parts",
-    "maker": "",
-    "description": "Cartridge and ATEX heaters, heat trace kits, thermostats, over-temperature switches, Peltier coolers, cooling fans, and thermal insulation for analyzer ovens, sample lines and enclosures.",
-    "intro": "",
-    "partCount": 28,
-    "image": "/images/categories/lube-oil.jpg",
-    "icon": "thermometer",
-    "features": [
-      "Cartridge & ATEX heaters",
-      "Heat trace replacement kits",
-      "Thermostats & over-temp switches",
-      "Peltier coolers & cooling fans",
-      "Thermal compound & insulation"
-    ],
-    "categorySlugs": [
-      "electrical-components"
-    ]
-  },
-  {
     "id": "cat-aircraft-spare-parts",
     "name": "Aircraft Spare Parts",
     "slug": "aircraft-spare-parts",
@@ -3298,7 +3085,7 @@
     "maker": "Various",
     "description": "Aircraft spare parts listed by part number and manufacturer.",
     "intro": "Search by part number and request a quote to confirm availability, fitment and documentation.",
-    "partCount": 63537,
+    "partCount": 9151,
     "image": "",
     "icon": "plane",
     "features": [

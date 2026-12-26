@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
-import { getBrands, getCategories, queryProducts } from "@/lib/data";
+import { getCatalogBrands, getCatalogCategories, getCatalogProducts } from "@/lib/catalog";
 import ProductBrowser from "@/components/ProductBrowser";
 
 export const metadata: Metadata = { title: { absolute: `Page not found | ${SITE.name}` }, robots: { index: false, follow: false } };
 
-export default function NotFound() {
-  const initial = queryProducts({ pageSize: 24 });
+export default async function NotFound() {
+  const [initial, categories, brands] = await Promise.all([
+    getCatalogProducts({ pageSize: 24 }), getCatalogCategories(), getCatalogBrands(),
+  ]);
   return (
     <>
       <section className="border-b border-line bg-mist">
@@ -27,8 +29,8 @@ export default function NotFound() {
       <section aria-labelledby="nf-browse" className="container-x py-10">
         <h2 id="nf-browse" className="mb-5 text-xl font-bold">Browse products</h2>
         <ProductBrowser
-          categories={getCategories().map((c) => ({ slug: c.slug, name: c.name }))}
-          brands={getBrands().map((b) => ({ slug: b.slug, name: b.name }))}
+          categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+          brands={brands.map((b) => ({ slug: b.slug, name: b.name }))}
           initial={initial}
           initialState={{ q: "", category: "", brand: "", page: 1 }}
         />

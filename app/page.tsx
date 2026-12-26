@@ -5,14 +5,15 @@ import Image from "next/image";
 import { ArrowRight, ClipboardList, FileSearch, FileText, Globe2, PackageCheck, PhoneCall, Search, ShieldCheck, Truck } from "lucide-react";
 import { buildMetadata, webPageLd } from "@/lib/seo";
 import { HOME_FAQS } from "@/lib/faqs";
-import { featuredProducts, getBrands, getCategories, getIndustries, getProductByPartNumber } from "@/lib/data";
+import { getIndustries } from "@/lib/data";
+import { getCatalogBrands, getCatalogCategories, getCatalogProductByPartNumber, getCatalogProducts } from "@/lib/catalog";
 import { CategoryCard, CtaBand, Faqs, Icon, JsonLd, ProductCard } from "@/components/ui";
 import QuoteButton from "@/components/QuoteButton";
 import { SITE } from "@/lib/site";
 
 const DESC = "Houston-based supplier of aircraft, gas turbine and engine spare parts. Send a part number and receive a written quote with condition, documents and lead time.";
 export const metadata: Metadata = buildMetadata({ title: "Aircraft & Turbine Spare Parts Supplier | Valvelux", description: DESC, path: "/" });
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const STEPS = [
   ["Send the requirement", "Part number, equipment model, quantity, condition and delivery country. A drawing reference or stage helps for configuration-dependent parts."],
@@ -21,14 +22,15 @@ const STEPS = [
   ["Order and dispatch", "After you accept, the part is packed with the agreed paperwork and shipped to your delivery address with export documents where needed."],
 ];
 
-export default function Home() {
-  const cats = getCategories(), brands = getBrands(), inds = getIndustries();
-  const featured = featuredProducts(8);
+export default async function Home() {
+  const [cats, brands, inds, featured] = await Promise.all([
+    getCatalogCategories(), getCatalogBrands(), Promise.resolve(getIndustries()), getCatalogProducts({ pageSize: 8 }),
+  ]);
   async function searchPartNumber(formData: FormData) {
     "use server";
     const partNumber = String(formData.get("partNumber") ?? "").trim().slice(0, 80);
     if (!partNumber) redirect("/products");
-    const exactMatch = getProductByPartNumber(partNumber);
+    const exactMatch = await getCatalogProductByPartNumber(partNumber);
     if (exactMatch) redirect(`/products/${exactMatch.s}`);
     redirect(`/products?q=${encodeURIComponent(partNumber)}`);
   }
@@ -111,7 +113,7 @@ export default function Home() {
           <div><h2 className="text-3xl font-bold">Featured part listings</h2><p className="mt-2 max-w-xl text-ink-soft">Reference listings only. Availability, condition and pricing are confirmed by quote.</p></div>
           <form action="/products" role="search" className="flex"><label htmlFor="hq" className="sr-only">Search parts</label><input id="hq" name="q" className="field w-56 rounded-r-none!" placeholder="Search part number" /><button className="btn btn-dark rounded-l-none!">Search</button></form>
         </div>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{featured.map((p) => <li key={p.s}><ProductCard p={p} /></li>)}</ul>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{featured.items.map((p) => <li key={p.s}><ProductCard p={p} /></li>)}</ul>
         <p className="mt-6"><Link href="/products" className="inline-flex items-center gap-1 font-semibold text-blue">Search the full catalogue <ArrowRight size={16} aria-hidden /></Link></p>
       </section>
 

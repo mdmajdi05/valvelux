@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SITE, addressLine } from "@/lib/site";
-import { getBrands, getCategories } from "@/lib/data";
+import { getCatalogBrands, getCatalogCategories } from "@/lib/catalog";
 import Image from "next/image";
 
 
-export default function Footer() {
-  const cats = getCategories().slice(0, 6), brands = getBrands().slice(0, 6);
+export default async function Footer() {
+  const [categories, allBrands] = await Promise.all([getCatalogCategories(), getCatalogBrands()]);
+  const cats = categories.slice(0, 6), brands = allBrands.slice(0, 6);
   const col = "mt-3 space-y-2 text-sm";
   // "!" is needed because the global `a { color }` rule would otherwise override these utilities
   const link = "!text-white/80 hover:!text-white hover:underline";

@@ -3,19 +3,17 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { buildMetadata, productLd, webPageLd } from "@/lib/seo";
 import { productFaqs } from "@/lib/faqs";
-import { getCategory, getProduct, relatedProducts } from "@/lib/data";
+import { getCatalogCategory, getCatalogProduct, getCatalogProducts } from "@/lib/catalog";
 import { Breadcrumbs, CtaBand, Faqs, JsonLd, ProductCard, ProductIcon } from "@/components/ui";
 import QuoteButton from "@/components/QuoteButton";
 import { abs } from "@/lib/site";
 import { fit, metaDesc, metaTitle } from "@/lib/utils";
 
-export const revalidate = 86400;
-export const dynamicParams = true;
-export async function generateStaticParams() { return []; } // 50k+ pages are rendered on first request, then cached (ISR).
+export const dynamic = "force-dynamic";
 type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P) {
-  const p = getProduct((await params).slug);
+  const p = await getCatalogProduct((await params).slug);
   if (!p) return { title: "Part not found", robots: { index: false, follow: false } };
   const brand = p.manufacturer !== "Various" ? `${p.manufacturer} ` : "";
   return buildMetadata({
@@ -28,11 +26,11 @@ export async function generateMetadata({ params }: P) {
 const SPEC_LABELS: Record<string, string> = { material: "Material", weight: "Weight", dimensions: "Dimensions", operatingTemp: "Operating temperature", certifications: "Standards listed" };
 
 export default async function ProductPage({ params }: P) {
-  const p = getProduct((await params).slug);
+  const p = await getCatalogProduct((await params).slug);
   if (!p) notFound();
-  const cat = getCategory(p.category);
+  const cat = await getCatalogCategory(p.category);
   const path = `/products/${p.slug}`;
-  const related = relatedProducts(p, 4);
+  const related = (await getCatalogProducts({ category: p.category, pageSize: 5 })).items.filter((item) => item.s !== p.slug).slice(0, 4);
   const specs = Object.entries(p.specifications).filter(([, v]) => v && (!Array.isArray(v) || v.length));
   const ctx = { product: p.title, partNumber: p.partNumber, manufacturer: p.manufacturer, url: abs(path) };
   const crumbs = [{ name: "Products", path: "/products" }, ...(cat ? [{ name: cat.name, path: `/categories/${cat.slug}` }] : []), { name: p.partNumber, path }];
@@ -48,13 +46,13 @@ export default async function ProductPage({ params }: P) {
               <p className="mt-1 text-sm text-ink-soft">{p.manufacturer !== "Various" ? <>Brand: <Link className="underline" href={`/brands/${p.brandSlug}`}>{p.manufacturer}</Link> · </> : null}{cat && <>Category: <Link className="underline" href={`/categories/${cat.slug}`}>{cat.name}</Link></>}</p></div>
           </div>
 
-          <section className="prose-aero mt-8" aria-labelledby="ov"><h2 id="ov" className="!mt-0">Overview</h2>
+          <section className="prose-aero mt-8" aria-labelledby="ov"><h2 id="ov" className="mt-0!">Overview</h2>
             <p>{p.description}</p>
             <p>This listing is a reference record, not an offer of stock. Request a quote with your equipment model and quantity, and the sales team will confirm whether {p.partNumber} can be supplied, in what condition, with which documents and with what lead time.</p>
           </section>
 
           <section className="mt-8" aria-labelledby="sp"><h2 id="sp" className="text-xl font-bold">Listing details</h2>
-            <dl className="plate mt-3 grid grid-cols-[10rem_1fr] text-sm [&>*]:border-b [&>*]:border-line [&>*]:px-4 [&>*]:py-2.5">
+            <dl className="plate mt-3 grid grid-cols-[10rem_1fr] text-sm *:border-b *:border-line *:px-4 *:py-2.5">
               <dt className="font-semibold">Part number</dt><dd className="mono">{p.partNumber}</dd>
               <dt className="font-semibold">Manufacturer</dt><dd>{p.manufacturer}</dd>
               {p.condition && <><dt className="font-semibold">Listed condition</dt><dd>{p.condition}</dd></>}
@@ -69,14 +67,14 @@ export default async function ProductPage({ params }: P) {
 
           {p.crossReferences.length > 0 && (<section className="mt-8" aria-labelledby="xr"><h2 id="xr" className="text-xl font-bold">Cross-referenced numbers</h2><p className="mono mt-2 text-sm">{p.crossReferences.join("   ")}</p><p className="mt-1 text-xs text-ink-soft">Listed for search only. Interchangeability must be confirmed for your equipment.</p></section>)}
 
-          <section className="prose-aero mt-8" aria-labelledby="rq"><h2 id="rq" className="!mt-0">What to include in your request</h2>
+          <section className="prose-aero mt-8" aria-labelledby="rq"><h2 id="rq" className="mt-0!">What to include in your request</h2>
             <ul><li>The equipment or engine model and, where relevant, the stage, drawing reference or serial number</li><li>Quantity, and whether a matched set is needed</li><li>Required condition and the release documents your quality system needs</li><li>Delivery country and need-by date</li></ul></section>
         </article>
 
         <aside className="h-fit space-y-4 lg:sticky lg:top-28">
           <div className="plate p-5"><h2 className="text-lg font-bold">Request a quote</h2><p className="mt-1 text-sm text-ink-soft">Price and availability are confirmed by quotation.</p>
             <div className="mt-4 grid gap-2"><QuoteButton ctx={ctx} className="btn btn-primary w-full" />
-            {/* <Link className="btn btn-ghost w-full" href={`/request-a-quote?part=${encodeURIComponent(p.partNumber)}&product=${encodeURIComponent(p.title)}&brand=${encodeURIComponent(p.manufacturer)}`}>Use the quote form</Link> */}
+              {/* <Link className="btn btn-ghost w-full" href={`/request-a-quote?part=${encodeURIComponent(p.partNumber)}&product=${encodeURIComponent(p.title)}&brand=${encodeURIComponent(p.manufacturer)}`}>Use the quote form</Link> */}
             </div></div>
         </aside>
       </div>

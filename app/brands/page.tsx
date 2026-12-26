@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { buildMetadata, itemListLd, webPageLd } from "@/lib/seo";
 import { BRANDS_FAQS } from "@/lib/faqs";
-import { getBrands } from "@/lib/data";
+import { getCatalogBrands } from "@/lib/catalog";
 import { CtaBand, Faqs, JsonLd, PageHeader } from "@/components/ui";
 export const metadata = buildMetadata({ title: "Brands & Manufacturers of Turbine Spare Parts | Valvelux", description: "Browse aircraft and gas turbine spare parts by manufacturer or equipment brand, then request a quote with the part number for availability and condition.", path: "/brands" });
+export const dynamic = "force-dynamic";
 
-export default function Brands() {
-  const brands = getBrands();
+export default async function Brands() {
+  const brands = await getCatalogBrands();
   return (
     <>
       <JsonLd data={[webPageLd("Brands", "/brands", "Manufacturers and equipment brands", "CollectionPage"), itemListLd("Brands", brands.map((b) => ({ name: b.name, path: `/brands/${b.slug}` })))]} />

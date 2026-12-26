@@ -1,11 +1,12 @@
 import { buildMetadata, itemListLd, webPageLd } from "@/lib/seo";
 import { CATEGORIES_FAQS } from "@/lib/faqs";
-import { getCategories } from "@/lib/data";
+import { getCatalogCategories } from "@/lib/catalog";
 import { CategoryCard, CtaBand, Faqs, JsonLd, PageHeader } from "@/components/ui";
 export const metadata = buildMetadata({ title: "Aircraft & Turbine Spare Part Categories | Valvelux", description: "Browse aircraft, aeroderivative and industrial gas turbine spare part categories by platform and component type, then request a quote for the part you need.", path: "/categories" });
+export const dynamic = "force-dynamic";
 
-export default function Categories() {
-  const cats = getCategories();
+export default async function Categories() {
+  const cats = await getCatalogCategories();
   const groups = [...new Set(cats.map((c) => c.group))];
   return (
     <>
