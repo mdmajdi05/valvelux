@@ -2,6 +2,7 @@ import { SITE, abs, addressLine } from "@/lib/site";
 import { getIndustries, getPosts } from "@/lib/data";
 import { getCatalogBrands, getCatalogCategories } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET() {
   const [categories, brands] = await Promise.all([getCatalogCategories(), getCatalogBrands()]);

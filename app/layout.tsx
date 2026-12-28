@@ -8,6 +8,8 @@ import { SITE } from "@/lib/site";
 import { organizationLd, websiteLd } from "@/lib/seo";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#142d4e" };
+// Allow the external catalog snapshot fetch to finish on Vercel instead of being cut off early.
+export const maxDuration = 60;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   applicationName: SITE.name,

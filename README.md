@@ -20,9 +20,17 @@ docker build -t Valvelux . && docker run -p 3000:3000 Valvelux
 `data/generated/slim/chunk-XXX.json` (list/search/sitemap rows) and `manifest.json`. Unit prices and stock quantities are dropped on purpose.
 Product pages are ISR (rendered on first request, cached 24h) so 50k+ URLs do not slow the build.
 
-## External catalog API (optional)
+## External catalog API
 
-Set `CATALOG_API_URL` to the catalog origin (or directly to its `/api/v1` path) and set `CATALOG_API_TOKEN` in the server `.env`. The token is sent only in server-side Bearer headers. Server Components request products, site categories and brands from the external API before rendering and use a complete API snapshot for up to five minutes. If the API is unconfigured or its full catalog fetch fails, the app serves the bundled fallback. If a later refresh fails, the last complete API snapshot remains available. The fallback keeps at most 20,000 products selected from the most-populated product categories and brands, and includes the site categories and brands represented by those products.
+Set `CATALOG_API_URL` to the catalog origin (or directly to its `/api/v1` path) and set `CATALOG_API_TOKEN` in the server environment. The token is sent only in server-side `Authorization: Bearer` headers. Server Components request products, site categories and brands from the external API before rendering and use a complete API snapshot for up to five minutes. If the API is unconfigured or its full catalog fetch fails, the app serves the bundled fallback. If a later refresh fails, the last complete API snapshot remains available. The fallback keeps at most 20,000 products selected from the most-populated product categories and brands, and includes the site categories and brands represented by those products.
+
+### Deploying on Vercel
+
+1. Add `CATALOG_API_URL` and `CATALOG_API_TOKEN` in **Vercel → Project Settings → Environment Variables** for Production (and Preview if needed), then redeploy. A local `.env` is gitignored and is not uploaded to Vercel.
+2. Do not prefix the token with `NEXT_PUBLIC_`; it must remain server-only.
+3. The snapshot loader fetches up to 100 records per page with bounded concurrency (default 6 requests, configurable with `CATALOG_API_CONCURRENCY`) and a 45s overall budget (`CATALOG_API_SNAPSHOT_TIMEOUT_MS`). Catalog routes have `maxDuration = 60`. If the API still cannot complete within that budget, the page renders with the bundled fallback instead of timing out.
+4. `outputFileTracingIncludes` bundles `data/generated/**/*` into the serverless functions so the fallback is available on Vercel.
+5. Check Vercel Function logs for `[catalog]` messages: they report missing env vars, HTTP/network failures, snapshot timeouts and successful snapshot counts (without exposing the token).
 
 ## Sitemaps
 

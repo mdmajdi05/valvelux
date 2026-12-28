@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCatalogProducts } from "@/lib/catalog";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams;

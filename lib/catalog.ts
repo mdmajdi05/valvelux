@@ -13,54 +13,161 @@ import { slugify } from "@/lib/utils";
 
 type CatalogQuery = { q?: string; category?: string; brand?: string; page?: number; pageSize?: number };
 type CatalogResult = { items: Slim[]; hasMore: boolean; source: "api" | "fallback" };
-type ApiPage<T> = { data: T[]; pagination?: { totalPages?: number } };
+type ApiPage<T> = {
+    data: T[];
+    pagination?: { totalPages?: number; total?: number; limit?: number; page?: number };
+    totalPages?: number;
+    meta?: { totalPages?: number; total?: number };
+};
 type CatalogFallback = { rows: Slim[]; categories: Category[]; brands: Brand[]; products: Set<string> };
 type CatalogSnapshot = { rows: Slim[]; categories: Category[]; brands: Brand[]; products: Map<string, Product>; loadedAt: number; source: "api" | "fallback" };
 
 const FALLBACK_PRODUCT_LIMIT = 20_000;
-const FALLBACK_CATEGORY_LIMIT = 100;
 const FALLBACK_BRAND_LIMIT = 100;
-const API_TIMEOUT_MS = 15_000;
-const API_REQUEST_INTERVAL_MS = 520;
+const API_PAGE_SIZE = 100;
+const MAX_API_PAGES = 1_000; // safety cap: 100k records per entity
 const SNAPSHOT_TTL_MS = 5 * 60_000;
 const SNAPSHOT_RETRY_MS = 60_000;
+const API_TIMEOUT_MS = envInt("CATALOG_API_TIMEOUT_MS", 15_000, 1_000, 60_000);
+const API_SNAPSHOT_TIMEOUT_MS = envInt("CATALOG_API_SNAPSHOT_TIMEOUT_MS", 45_000, 5_000, 180_000);
+const API_REQUEST_INTERVAL_MS = envInt("CATALOG_API_REQUEST_INTERVAL_MS", 0, 0, 5_000);
+const API_CONCURRENCY = envInt("CATALOG_API_CONCURRENCY", 6, 1, 16);
 let fallbackCache: CatalogFallback | undefined;
 let activeSnapshot: CatalogSnapshot | undefined;
 let snapshotRefresh: Promise<CatalogSnapshot | null> | undefined;
 let snapshotRetryAt = 0;
 let lastApiRequestAt = 0;
 let apiRequestQueue = Promise.resolve();
+let configWarningLogged = false;
+let lastApiErrorAt = 0;
+let activeApiRequests = 0;
+type ApiWaiter = { resolve: (acquired: boolean) => void; signal?: AbortSignal; onAbort?: () => void };
+const waitingApiRequests: ApiWaiter[] = [];
 
-function apiBase() {
-    const configured = process.env.CATALOG_API_URL?.trim().replace(/\/+$/, "");
-    if (!configured || !process.env.CATALOG_API_TOKEN?.trim()) return null;
-    return configured.endsWith("/api/v1") ? configured : `${configured}/api/v1`;
+function envInt(name: string, fallback: number, min: number, max: number) {
+    const raw = process.env[name]?.trim();
+    if (!raw) return fallback;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return fallback;
+    return Math.min(max, Math.max(min, Math.floor(value)));
 }
 
-async function getJson<T>(path: string): Promise<T | null> {
-    const base = apiBase();
-    if (!base) return null;
-    try {
-        const scheduled = apiRequestQueue.then(async () => {
-            const delay = API_REQUEST_INTERVAL_MS - (Date.now() - lastApiRequestAt);
-            if (delay > 0) await wait(delay);
-            lastApiRequestAt = Date.now();
-        });
-        apiRequestQueue = scheduled.catch(() => undefined);
-        await scheduled;
-        const response = await fetch(`${base}${path}`, {
-            headers: { Authorization: `Bearer ${process.env.CATALOG_API_TOKEN}` },
-            cache: "no-store",
-            signal: AbortSignal.timeout(API_TIMEOUT_MS),
-        });
-        if (!response.ok) return null;
-        return (await response.json()) as T;
-    } catch {
+function apiConfig() {
+    const url = process.env.CATALOG_API_URL?.trim().replace(/\/+$/, "");
+    const token = process.env.CATALOG_API_TOKEN?.trim();
+    if (!url || !token) {
+        if (!configWarningLogged) {
+            configWarningLogged = true;
+            console.warn(url || token
+                ? "[catalog] Both CATALOG_API_URL and CATALOG_API_TOKEN are required for the external catalog; serving bundled fallback data."
+                : "[catalog] CATALOG_API_URL and CATALOG_API_TOKEN are not configured; serving bundled fallback data.");
+        }
         return null;
     }
+    return {
+        base: url.endsWith("/api/v1") ? url : `${url}/api/v1`,
+        token,
+    };
+}
+
+function logApiFailure(message: string) {
+    const now = Date.now();
+    if (now - lastApiErrorAt < 10_000) return;
+    lastApiErrorAt = now;
+    console.error(`[catalog] External API request failed: ${message}`);
+}
+
+function describeError(error: unknown) {
+    if (!(error instanceof Error)) return "unknown error";
+    if (error.name === "TimeoutError" || error.name === "AbortError") return "request timed out";
+    const cause = (error as Error & { cause?: { code?: string } }).cause;
+    return cause?.code ? `${error.message} (${cause.code})` : error.message;
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function throttleApiRequest() {
+    if (API_REQUEST_INTERVAL_MS <= 0) return;
+    const scheduled = apiRequestQueue.then(async () => {
+        const delay = API_REQUEST_INTERVAL_MS - (Date.now() - lastApiRequestAt);
+        if (delay > 0) await wait(delay);
+        lastApiRequestAt = Date.now();
+    });
+    apiRequestQueue = scheduled.catch(() => undefined);
+    await scheduled;
+}
+
+function acquireApiSlot(signal?: AbortSignal): Promise<boolean> {
+    if (signal?.aborted) return Promise.resolve(false);
+    if (activeApiRequests < API_CONCURRENCY) {
+        activeApiRequests++;
+        return Promise.resolve(true);
+    }
+    return new Promise<boolean>((resolve) => {
+        const waiter: ApiWaiter = { resolve, signal };
+        if (signal) {
+            waiter.onAbort = () => {
+                const index = waitingApiRequests.indexOf(waiter);
+                if (index >= 0) waitingApiRequests.splice(index, 1);
+                resolve(false);
+            };
+            signal.addEventListener("abort", waiter.onAbort, { once: true });
+        }
+        waitingApiRequests.push(waiter);
+    });
+}
+
+function releaseApiSlot() {
+    const next = waitingApiRequests.shift();
+    if (!next) {
+        activeApiRequests = Math.max(0, activeApiRequests - 1);
+        return;
+    }
+    if (next.signal && next.onAbort) next.signal.removeEventListener("abort", next.onAbort);
+    // Ownership of the active slot transfers to the waiting request.
+    next.resolve(true);
+}
+
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
+    const config = apiConfig();
+    if (!config) return null;
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+        if (signal?.aborted) return null;
+        await throttleApiRequest();
+        const acquired = await acquireApiSlot(signal);
+        if (!acquired) return null;
+        try {
+            if (signal?.aborted) return null;
+            const timeout = AbortSignal.timeout(API_TIMEOUT_MS);
+            const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+            const response = await fetch(`${config.base}${path}`, {
+                headers: { Authorization: `Bearer ${config.token}`, Accept: "application/json" },
+                cache: "no-store",
+                signal: requestSignal,
+            });
+            if (!response.ok) {
+                logApiFailure(`${path} returned HTTP ${response.status}`);
+                if (attempt < 2 && (response.status === 429 || response.status >= 500)) {
+                    await wait(300 * attempt);
+                    continue;
+                }
+                return null;
+            }
+            return (await response.json()) as T;
+        } catch (error) {
+            logApiFailure(`${path}: ${describeError(error)}`);
+            if (attempt < 2 && !signal?.aborted) {
+                await wait(250 * attempt);
+                continue;
+            }
+            return null;
+        } finally {
+            releaseApiSlot();
+        }
+    }
+    return null;
+}
 
 function strings(value: unknown): string[] {
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
@@ -118,7 +225,6 @@ function fallback(): CatalogFallback {
         })
         .filter(({ productCount }) => productCount > 0)
         .sort((a, b) => b.productCount - a.productCount || a.category.name.localeCompare(b.category.name))
-        .slice(0, FALLBACK_CATEGORY_LIMIT)
         .map(({ category }) => category);
 
     const brands: Brand[] = [...brandCounts]
@@ -214,26 +320,60 @@ function toBrand(value: Record<string, unknown>): Brand | null {
     };
 }
 
-async function fetchAllPages(entity: "categories" | "brands" | "products"): Promise<Record<string, unknown>[] | null> {
-    const first = await getJson<ApiPage<Record<string, unknown>>>(`/${entity}?page=1&limit=100`);
-    if (!first || !Array.isArray(first.data)) return null;
-    const totalPages = Number(first.pagination?.totalPages);
-    if (!Number.isInteger(totalPages) || totalPages < 1) return null;
-
-    const all = [...first.data];
-    for (let pageNumber = 2; pageNumber <= totalPages; pageNumber++) {
-        const page = await getJson<ApiPage<Record<string, unknown>>>(`/${entity}?page=${pageNumber}&limit=100`);
-        if (!page || !Array.isArray(page.data)) return null;
-        all.push(...page.data);
+function readTotalPages(page: ApiPage<Record<string, unknown>>): number | null {
+    const direct = Number(page.pagination?.totalPages ?? page.totalPages ?? page.meta?.totalPages);
+    if (Number.isInteger(direct) && direct >= 1) return direct;
+    const total = Number(page.pagination?.total ?? page.meta?.total);
+    if (Number.isInteger(total) && total >= 0) {
+        const limit = Number(page.pagination?.limit) || API_PAGE_SIZE;
+        return Math.max(1, Math.ceil(total / limit));
     }
-    return all;
+    return null;
 }
 
-async function loadSnapshot(): Promise<CatalogSnapshot | null> {
+async function fetchAllPages(entity: "categories" | "brands" | "products", signal?: AbortSignal): Promise<Record<string, unknown>[] | null> {
+    const first = await getJson<ApiPage<Record<string, unknown>>>(`/${entity}?page=1&limit=${API_PAGE_SIZE}`, signal);
+    if (!first || !Array.isArray(first.data)) return null;
+
+    const totalPages = readTotalPages(first);
+    if (totalPages !== null) {
+        if (totalPages > MAX_API_PAGES) {
+            logApiFailure(`${entity}: ${totalPages} pages exceeds the ${MAX_API_PAGES}-page safety limit`);
+            return null;
+        }
+        if (totalPages === 1) return first.data;
+        const pageNumbers = Array.from({ length: totalPages - 1 }, (_, index) => index + 2);
+        const pages = await Promise.all(pageNumbers.map((pageNumber) =>
+            getJson<ApiPage<Record<string, unknown>>>(`/${entity}?page=${pageNumber}&limit=${API_PAGE_SIZE}`, signal),
+        ));
+        const all = [...first.data];
+        for (const page of pages) {
+            if (!page || !Array.isArray(page.data)) return null;
+            all.push(...page.data);
+        }
+        return all;
+    }
+
+    // Some APIs omit pagination metadata. A short first page is the whole result;
+    // otherwise probe subsequent pages until a short/empty page is returned.
+    if (first.data.length < API_PAGE_SIZE) return first.data;
+    const all = [...first.data];
+    for (let pageNumber = 2; pageNumber <= MAX_API_PAGES; pageNumber++) {
+        const page = await getJson<ApiPage<Record<string, unknown>>>(`/${entity}?page=${pageNumber}&limit=${API_PAGE_SIZE}`, signal);
+        if (!page || !Array.isArray(page.data)) return null;
+        if (!page.data.length) return all;
+        all.push(...page.data);
+        if (page.data.length < API_PAGE_SIZE) return all;
+    }
+    logApiFailure(`${entity}: pagination did not terminate within ${MAX_API_PAGES} pages`);
+    return null;
+}
+
+async function loadSnapshot(signal?: AbortSignal): Promise<CatalogSnapshot | null> {
     const [rawCategories, rawBrands, rawProducts] = await Promise.all([
-        fetchAllPages("categories"),
-        fetchAllPages("brands"),
-        fetchAllPages("products"),
+        fetchAllPages("categories", signal),
+        fetchAllPages("brands", signal),
+        fetchAllPages("products", signal),
     ]);
     if (!rawCategories || !rawBrands || !rawProducts) return null;
 
@@ -294,27 +434,35 @@ async function loadSnapshot(): Promise<CatalogSnapshot | null> {
 
 async function refreshSnapshot(): Promise<CatalogSnapshot | null> {
     if (snapshotRefresh) return snapshotRefresh;
-    snapshotRefresh = loadSnapshot()
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), API_SNAPSHOT_TIMEOUT_MS);
+    snapshotRefresh = loadSnapshot(controller.signal)
         .then((snapshot) => {
             if (snapshot) {
                 activeSnapshot = snapshot;
                 snapshotRetryAt = 0;
+                console.info(`[catalog] Loaded external catalog snapshot: ${snapshot.rows.length} products, ${snapshot.categories.length} categories, ${snapshot.brands.length} brands`);
             } else {
                 snapshotRetryAt = Date.now() + SNAPSHOT_RETRY_MS;
+                console.error("[catalog] External catalog snapshot failed or timed out; serving bundled fallback data.");
             }
             return snapshot;
         })
-        .catch(() => {
+        .catch((error) => {
             snapshotRetryAt = Date.now() + SNAPSHOT_RETRY_MS;
+            console.error(`[catalog] External catalog snapshot error; serving bundled fallback data: ${describeError(error)}`);
             return null;
         })
-        .finally(() => { snapshotRefresh = undefined; });
+        .finally(() => {
+            clearTimeout(timer);
+            snapshotRefresh = undefined;
+        });
     return snapshotRefresh;
 }
 
 async function currentSnapshot(): Promise<CatalogSnapshot> {
     if (activeSnapshot && Date.now() - activeSnapshot.loadedAt < SNAPSHOT_TTL_MS) return activeSnapshot;
-    if (apiBase() && Date.now() >= snapshotRetryAt) {
+    if (apiConfig() && Date.now() >= snapshotRetryAt) {
         await refreshSnapshot();
     }
     // A prior complete API snapshot is preferable to local data if a later refresh fails.

@@ -3,6 +3,7 @@ import { getCatalogCategories, getCatalogProducts } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 type Reply = { text: string; links?: { label: string; href: string }[]; quote?: boolean };
 
 /** Rule-based sales assistant. It never invents availability, prices or fitment. */
