@@ -56,10 +56,10 @@ export default function Header() {
   }, []);
 
   return (
-    <header ref={navRef} onMouseLeave={() => setMenuOpen(false)} className="sticky top-0 z-30 bg-white shadow-[0_1px_0_var(--color-line)]">
+    <header ref={navRef} onMouseLeave={() => setMenuOpen(false)} className="sticky top-0 z-30 bg-white/95 shadow-[0_2px_14px_rgba(17,21,27,.08)] backdrop-blur-md">
       {/* Top bar */}
       <div className="hidden bg-ink text-xs text-white/85 md:block">
-        <div className="container-x flex items-center justify-between py-1">
+        <div className="container-x flex items-center justify-between py-1.5">
           <p>Aircraft, turbine and engine spare parts · quotation only</p>
           <p className="flex gap-5">
             <a href={SITE.phoneHref} className="flex items-center gap-1.5 text-white! hover:underline"><Phone size={13} aria-hidden />{SITE.phone}</a>
@@ -69,14 +69,14 @@ export default function Header() {
       </div>
 
       {/* Main bar */}
-      <div className="container-x flex items-center justify-between py-2">
+      <div className="container-x flex items-center justify-between py-2.5">
         <Link href="/" className="inline-block" aria-label={`${SITE.name} home`}>
           <Image
             src="/logo.png"
             alt={`${SITE.name} logo`}
             width={320}
             height={220}
-            className="h-11 w-auto rounded-lg bg-white/95 object-contain"
+            className="h-12 w-auto rounded-lg bg-white/95 object-contain"
           />
         </Link>
 
@@ -91,7 +91,7 @@ export default function Header() {
                 onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenuOpen(false); }}
                 onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}
               >
-                <div className={`inline-flex items-center border-b-2 px-3 py-1.5 text-sm font-semibold ${active(n.href) ? "border-amber text-ink" : "border-transparent text-blue hover:text-slate"}`}>
+                <div className={`inline-flex items-center border-b-2 px-3.5 py-2 text-[15px] font-semibold ${active(n.href) ? "border-amber text-ink" : "border-transparent text-blue hover:text-slate"}`}>
                   <button type="button" aria-haspopup="true" aria-expanded={menuOpen} aria-controls="products-mega-menu" onClick={() => setMenuOpen(true)}>{n.label}</button>
                   <button
                     type="button"
@@ -169,13 +169,13 @@ export default function Header() {
                 )}
               </div>
             ) : (
-              <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={`border-b-2 px-3 py-1.5 text-sm font-semibold ${active(n.href) ? "border-amber text-ink" : "border-transparent text-slate hover:text-blue"}`}>{n.label}</Link>
+              <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={`border-b-2 px-3.5 py-2 text-[15px] font-semibold ${active(n.href) ? "border-amber text-ink" : "border-transparent text-slate hover:text-blue"}`}>{n.label}</Link>
             )
           )}
-          <QuoteButton className="btn btn-primary ml-3 py-1.5!" />
+          <QuoteButton className="btn btn-primary ml-3 py-2!" />
         </nav>
 
-        <button className="p-2 lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+        <button className="p-2.5 lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
 
       {/* Mobile */}

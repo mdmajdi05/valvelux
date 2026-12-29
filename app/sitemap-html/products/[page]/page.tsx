@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
-import { getCatalogSnapshot } from "@/lib/catalog";
+import { getCatalogProductRows } from "@/lib/catalog";
 import { PageHeader } from "@/components/ui";
 import { HTML_SITEMAP_PAGE_SIZE, productPageCount } from "@/lib/sitemap";
 
@@ -17,9 +17,8 @@ export default async function ProductIndex({ params }: P) {
   const n = Number((await params).page);
   const total = await productPageCount();
   if (!Number.isInteger(n) || n < 1 || n > total) notFound();
-  const rows = (await getCatalogSnapshot()).rows;
-  const start = (n - 1) * HTML_SITEMAP_PAGE_SIZE, end = Math.min(start + HTML_SITEMAP_PAGE_SIZE, rows.length);
-  const list = rows.slice(start, end);
+  const start = (n - 1) * HTML_SITEMAP_PAGE_SIZE;
+  const list = await getCatalogProductRows(start, HTML_SITEMAP_PAGE_SIZE);
   return (
     <>
       <PageHeader title={`Part listing index, page ${n}`} crumbs={[{ name: "Sitemap", path: "/sitemap-html" }, { name: `Part listings ${n}`, path: `/sitemap-html/products/${n}` }]} />

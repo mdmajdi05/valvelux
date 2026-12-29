@@ -56,12 +56,14 @@ export default function ProductBrowser({ categories, brands, lockCategory, lockB
             <div className="mx-auto max-w-sm">
 
               <article className="plate flex flex-col items-center p-6 text-center">
-                <span className="flex h-16 w-16 items-center justify-center bg-mist text-blue" aria-hidden>
+                <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-mist text-blue" aria-hidden>
                   <Package size={32} />
                 </span>
                 <h3 className="mono mt-4 max-w-full wrap-break-word text-lg font-bold text-ink">{s.q}</h3>
-                <p className="mt-1 text-xs text-ink-soft">Available by quotation</p>
-                <QuoteButton ctx={{ partNumber: s.q }} className="btn btn-primary mt-5 w-full" />
+                <span className="mt-3 inline-flex items-center rounded-full border border-amber/30 bg-amber/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-600">
+                  Available on request
+                </span>
+                <QuoteButton label="Request for Quote" ctx={{ partNumber: s.q }} className="btn btn-primary mt-5 w-full" />
               </article>
             </div>
           ) : (

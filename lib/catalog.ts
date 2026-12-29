@@ -20,22 +20,24 @@ type ApiPage<T> = {
     meta?: { totalPages?: number; total?: number };
 };
 type CatalogFallback = { rows: Slim[]; categories: Category[]; brands: Brand[]; products: Set<string> };
-type CatalogSnapshot = { rows: Slim[]; categories: Category[]; brands: Brand[]; products: Map<string, Product>; loadedAt: number; source: "api" | "fallback" };
+type ListSource = "api" | "fallback";
+type ListEntry<T> = { items: T[]; loadedAt: number; source: ListSource };
+type ListState<T> = { cache?: ListEntry<T>; refresh?: Promise<ListEntry<T>>; retryAt: number };
+type ApiResult<T> = { ok: true; data: T } | { ok: false; notFound?: boolean };
 
 const FALLBACK_PRODUCT_LIMIT = 20_000;
 const FALLBACK_BRAND_LIMIT = 100;
 const API_PAGE_SIZE = 100;
-const MAX_API_PAGES = 1_000; // safety cap: 100k records per entity
+const MAX_API_PAGES = 1_000; // safety cap for the cached category/brand lists
 const SNAPSHOT_TTL_MS = 5 * 60_000;
 const SNAPSHOT_RETRY_MS = 60_000;
+const PRODUCT_TOTAL_TTL_MS = 60_000;
 const API_TIMEOUT_MS = envInt("CATALOG_API_TIMEOUT_MS", 15_000, 1_000, 60_000);
 const API_SNAPSHOT_TIMEOUT_MS = envInt("CATALOG_API_SNAPSHOT_TIMEOUT_MS", 45_000, 5_000, 180_000);
 const API_REQUEST_INTERVAL_MS = envInt("CATALOG_API_REQUEST_INTERVAL_MS", 0, 0, 5_000);
-const API_CONCURRENCY = envInt("CATALOG_API_CONCURRENCY", 6, 1, 16);
+const API_CONCURRENCY = envInt("CATALOG_API_CONCURRENCY", 10, 1, 16);
 let fallbackCache: CatalogFallback | undefined;
-let activeSnapshot: CatalogSnapshot | undefined;
-let snapshotRefresh: Promise<CatalogSnapshot | null> | undefined;
-let snapshotRetryAt = 0;
+let productTotalCache: { total: number; loadedAt: number } | undefined;
 let lastApiRequestAt = 0;
 let apiRequestQueue = Promise.resolve();
 let configWarningLogged = false;
@@ -128,17 +130,17 @@ function releaseApiSlot() {
     next.resolve(true);
 }
 
-async function getJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
+async function requestJson<T>(path: string, signal?: AbortSignal): Promise<ApiResult<T>> {
     const config = apiConfig();
-    if (!config) return null;
+    if (!config) return { ok: false };
 
     for (let attempt = 1; attempt <= 2; attempt++) {
-        if (signal?.aborted) return null;
+        if (signal?.aborted) return { ok: false };
         await throttleApiRequest();
         const acquired = await acquireApiSlot(signal);
-        if (!acquired) return null;
+        if (!acquired) return { ok: false };
         try {
-            if (signal?.aborted) return null;
+            if (signal?.aborted) return { ok: false };
             const timeout = AbortSignal.timeout(API_TIMEOUT_MS);
             const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
             const response = await fetch(`${config.base}${path}`, {
@@ -147,30 +149,48 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T | null>
                 signal: requestSignal,
             });
             if (!response.ok) {
+                if (response.status === 404) return { ok: false, notFound: true };
                 logApiFailure(`${path} returned HTTP ${response.status}`);
                 if (attempt < 2 && (response.status === 429 || response.status >= 500)) {
                     await wait(300 * attempt);
                     continue;
                 }
-                return null;
+                return { ok: false };
             }
-            return (await response.json()) as T;
+            return { ok: true, data: (await response.json()) as T };
         } catch (error) {
             logApiFailure(`${path}: ${describeError(error)}`);
             if (attempt < 2 && !signal?.aborted) {
                 await wait(250 * attempt);
                 continue;
             }
-            return null;
+            return { ok: false };
         } finally {
             releaseApiSlot();
         }
     }
-    return null;
+    return { ok: false };
+}
+
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
+    const result = await requestJson<T>(path, signal);
+    return result.ok ? result.data : null;
 }
 
 function strings(value: unknown): string[] {
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
+function uniqueStrings(value: unknown): string[] {
+    return [...new Set(strings(value).map((item) => item.trim()).filter(Boolean))];
+}
+
+function uniqueBySlug<T extends { slug: string }>(values: (T | null)[]): T[] {
+    const bySlug = new Map<string, T>();
+    for (const value of values) {
+        if (value && value.slug && !bySlug.has(value.slug)) bySlug.set(value.slug, value);
+    }
+    return [...bySlug.values()];
 }
 
 function fallback(): CatalogFallback {
@@ -240,10 +260,6 @@ export function getCatalogFallbackSnapshot(): CatalogFallback {
     return fallback();
 }
 
-export async function getCatalogSnapshot() {
-    return currentSnapshot();
-}
-
 function toSlim(value: Record<string, unknown>): Slim {
     const manufacturer = typeof value.manufacturer === "string" ? value.manufacturer : "Various";
     const partNumber = typeof value.partNumber === "string" ? value.partNumber : "";
@@ -251,12 +267,12 @@ function toSlim(value: Record<string, unknown>): Slim {
         ? value.displayTitle
         : typeof value.shortDescription === "string" ? value.shortDescription : partNumber;
     return {
-        s: String(value.slug ?? ""),
-        pn: partNumber,
+        s: String(value.slug ?? "").trim(),
+        pn: partNumber.trim(),
         t: title,
-        c: String(value.categorySlug ?? value.category ?? ""),
+        c: String(value.categorySlug ?? value.category ?? "").trim(),
         b: manufacturer,
-        bs: String(value.brandSlug ?? slugify(manufacturer)),
+        bs: String(value.brandSlug ?? slugify(manufacturer)).trim(),
         ty: String(value.type ?? ""),
         cd: String(value.condition ?? ""),
         u: String(value.updatedAt ?? ""),
@@ -292,8 +308,9 @@ function toProduct(value: Record<string, unknown>): Product {
 
 function toCategory(value: Record<string, unknown>): Category | null {
     if (String(value.kind ?? "SITE").toUpperCase() !== "SITE") return null;
-    const slug = String(value.slug ?? "");
+    const slug = String(value.slug ?? "").trim();
     if (!slug) return null;
+    const productCategorySlugs = uniqueStrings(value.productCategorySlugs ?? value.categorySlugs);
     return {
         slug,
         name: String(value.name ?? slug),
@@ -304,19 +321,18 @@ function toCategory(value: Record<string, unknown>): Category | null {
         image: typeof value.image === "string" ? value.image : undefined,
         features: strings(value.features),
         industryIds: strings(value.industries),
-        productCategorySlugs: strings(value.productCategorySlugs ?? value.categorySlugs).length
-            ? strings(value.productCategorySlugs ?? value.categorySlugs) : [slug],
+        productCategorySlugs: productCategorySlugs.length ? productCategorySlugs : [slug],
     };
 }
 
 function toBrand(value: Record<string, unknown>): Brand | null {
-    const slug = String(value.slug ?? "");
+    const slug = String(value.slug ?? "").trim();
     if (!slug) return null;
     return {
         slug,
         name: String(value.name ?? slug),
         productCount: Number(value.productCount ?? 0),
-        categories: strings(value.categories),
+        categories: uniqueStrings(value.categories),
     };
 }
 
@@ -331,7 +347,16 @@ function readTotalPages(page: ApiPage<Record<string, unknown>>): number | null {
     return null;
 }
 
-async function fetchAllPages(entity: "categories" | "brands" | "products", signal?: AbortSignal): Promise<Record<string, unknown>[] | null> {
+function unwrapData(value: unknown): Record<string, unknown> | null {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const record = value as Record<string, unknown>;
+    if (record.data && typeof record.data === "object" && !Array.isArray(record.data)) {
+        return record.data as Record<string, unknown>;
+    }
+    return record;
+}
+
+async function fetchAllPages(entity: "categories" | "brands", signal?: AbortSignal): Promise<Record<string, unknown>[] | null> {
     const first = await getJson<ApiPage<Record<string, unknown>>>(`/${entity}?page=1&limit=${API_PAGE_SIZE}`, signal);
     if (!first || !Array.isArray(first.data)) return null;
 
@@ -369,110 +394,74 @@ async function fetchAllPages(entity: "categories" | "brands" | "products", signa
     return null;
 }
 
-async function loadSnapshot(signal?: AbortSignal): Promise<CatalogSnapshot | null> {
-    const [rawCategories, rawBrands, rawProducts] = await Promise.all([
-        fetchAllPages("categories", signal),
-        fetchAllPages("brands", signal),
-        fetchAllPages("products", signal),
-    ]);
-    if (!rawCategories || !rawBrands || !rawProducts) return null;
+function createListLoader<T extends { slug: string }>(
+    entity: "categories" | "brands",
+    mapValue: (value: Record<string, unknown>) => T | null,
+    getFallbackItems: () => T[],
+) {
+    const state: ListState<T> = { retryAt: 0 };
+    const fallbackEntry = (): ListEntry<T> => ({ items: getFallbackItems(), loadedAt: 0, source: "fallback" });
 
-    const categories = rawCategories.map(toCategory).filter((value): value is Category => value !== null);
-    const products = new Map<string, Product>();
-    const productRows = rawProducts.map((raw) => {
-        const product = toProduct(raw);
-        if (product.slug && product.partNumber) products.set(product.slug, product);
-        return toSlim(raw);
-    }).filter((row) => row.s && row.pn);
-    const productCounts = new Map<string, number>();
-    const brandCounts = new Map<string, { name: string; count: number; categories: Set<string> }>();
-    const categoryByProductSlug = new Map<string, string[]>();
-    for (const category of categories) {
-        for (const productSlug of category.productCategorySlugs) {
-            const slugs = categoryByProductSlug.get(productSlug) ?? [];
-            slugs.push(category.slug);
-            categoryByProductSlug.set(productSlug, slugs);
-        }
-    }
-    for (const row of productRows) {
-        productCounts.set(row.c, (productCounts.get(row.c) ?? 0) + 1);
-        const brand = brandCounts.get(row.bs) ?? { name: row.b, count: 0, categories: new Set<string>() };
-        brand.count++;
-        for (const slug of categoryByProductSlug.get(row.c) ?? []) brand.categories.add(slug);
-        brandCounts.set(row.bs, brand);
+    async function loadFromApi(signal: AbortSignal): Promise<ListEntry<T> | null> {
+        const raw = await fetchAllPages(entity, signal);
+        if (!raw) return null;
+        const items = uniqueBySlug(raw.map(mapValue));
+        if (!items.length) return null;
+        return { items, loadedAt: Date.now(), source: "api" };
     }
 
-    const categoryList = categories.map((category) => ({
-        ...category,
-        productCount: category.productCategorySlugs.reduce((sum, slug) => sum + (productCounts.get(slug) ?? 0), 0)
-            || productCounts.get(category.slug) || 0,
-    }));
-    const apiBrands = rawBrands.map(toBrand).filter((value): value is Brand => value !== null);
-    const brandList = apiBrands.map((brand) => {
-        const counts = brandCounts.get(brand.slug);
-        return {
-            ...brand,
-            productCount: counts?.count ?? brand.productCount,
-            categories: brand.categories.length ? brand.categories : [...(counts?.categories ?? [])],
-        };
-    });
-    for (const [slug, value] of brandCounts) {
-        if (!brandList.some((brand) => brand.slug === slug)) {
-            brandList.push({ slug, name: value.name, productCount: value.count, categories: [...value.categories] });
-        }
-    }
-
-    return {
-        rows: productRows,
-        products,
-        categories: categoryList.sort((a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name)),
-        brands: brandList.sort((a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name)),
-        loadedAt: Date.now(),
-        source: "api",
-    };
-}
-
-async function refreshSnapshot(): Promise<CatalogSnapshot | null> {
-    if (snapshotRefresh) return snapshotRefresh;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), API_SNAPSHOT_TIMEOUT_MS);
-    snapshotRefresh = loadSnapshot(controller.signal)
-        .then((snapshot) => {
-            if (snapshot) {
-                activeSnapshot = snapshot;
-                snapshotRetryAt = 0;
-                console.info(`[catalog] Loaded external catalog snapshot: ${snapshot.rows.length} products, ${snapshot.categories.length} categories, ${snapshot.brands.length} brands`);
-            } else {
-                snapshotRetryAt = Date.now() + SNAPSHOT_RETRY_MS;
-                console.error("[catalog] External catalog snapshot failed or timed out; serving bundled fallback data.");
+    function refresh(): Promise<ListEntry<T>> {
+        if (state.refresh) return state.refresh;
+        const pending = (async () => {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), API_SNAPSHOT_TIMEOUT_MS);
+            try {
+                const entry = await loadFromApi(controller.signal);
+                if (entry) {
+                    state.cache = entry;
+                    state.retryAt = 0;
+                    console.info(`[catalog] Loaded external ${entity}: ${entry.items.length} records`);
+                    return entry;
+                }
+            } catch (error) {
+                console.error(`[catalog] External ${entity} fetch error: ${describeError(error)}`);
+            } finally {
+                clearTimeout(timer);
             }
-            return snapshot;
-        })
-        .catch((error) => {
-            snapshotRetryAt = Date.now() + SNAPSHOT_RETRY_MS;
-            console.error(`[catalog] External catalog snapshot error; serving bundled fallback data: ${describeError(error)}`);
-            return null;
-        })
-        .finally(() => {
-            clearTimeout(timer);
-            snapshotRefresh = undefined;
+            state.retryAt = Date.now() + SNAPSHOT_RETRY_MS;
+            const entry = state.cache ?? fallbackEntry();
+            if (entry.source === "fallback") {
+                console.error(`[catalog] External ${entity} unavailable; serving bundled fallback data.`);
+            }
+            return entry;
+        })();
+        state.refresh = pending;
+        void pending.then(() => {
+            if (state.refresh === pending) state.refresh = undefined;
         });
-    return snapshotRefresh;
+        return pending;
+    }
+
+    async function get(): Promise<ListEntry<T>> {
+        if (!apiConfig()) return fallbackEntry();
+        if (state.cache && Date.now() - state.cache.loadedAt < SNAPSHOT_TTL_MS) return state.cache;
+        if (Date.now() < state.retryAt) return state.cache ?? fallbackEntry();
+        if (state.cache) {
+            // Keep serving the last complete list while refreshing in the background.
+            void refresh();
+            return state.cache;
+        }
+        return refresh();
+    }
+
+    return { get };
 }
 
-async function currentSnapshot(): Promise<CatalogSnapshot> {
-    if (activeSnapshot && Date.now() - activeSnapshot.loadedAt < SNAPSHOT_TTL_MS) return activeSnapshot;
-    if (apiConfig() && Date.now() >= snapshotRetryAt) {
-        await refreshSnapshot();
-    }
-    // A prior complete API snapshot is preferable to local data if a later refresh fails.
-    if (activeSnapshot) return activeSnapshot;
-    const local = fallback();
-    return { rows: local.rows, categories: local.categories, brands: local.brands, products: new Map(), loadedAt: 0, source: "fallback" };
-}
+const categoryList = createListLoader<Category>("categories", toCategory, () => fallback().categories);
+const brandList = createListLoader<Brand>("brands", toBrand, () => fallback().brands);
 
 export async function getCatalogCategories(): Promise<Category[]> {
-    return (await currentSnapshot()).categories;
+    return (await categoryList.get()).items;
 }
 
 export async function getCatalogCategory(slug: string): Promise<Category | null> {
@@ -480,37 +469,75 @@ export async function getCatalogCategory(slug: string): Promise<Category | null>
 }
 
 export async function getCatalogBrands(): Promise<Brand[]> {
-    return (await currentSnapshot()).brands;
+    return (await brandList.get()).items;
 }
 
 export async function getCatalogBrand(slug: string): Promise<Brand | null> {
     return (await getCatalogBrands()).find((brand) => brand.slug === slug) ?? null;
 }
 
-export async function getCatalogProducts({ q = "", category, brand, page = 1, pageSize = 24 }: CatalogQuery = {}): Promise<CatalogResult> {
-    const safePage = Math.max(1, Math.floor(page));
-    const safeLimit = Math.min(100, Math.max(1, Math.floor(pageSize)));
-    const snapshot = await currentSnapshot();
-    const categoryData = category ? snapshot.categories.find((item) => item.slug === category) : undefined;
+function queryFallbackProducts({ q = "", category, brand, page = 1, pageSize = 24 }: CatalogQuery): CatalogResult {
+    const local = fallback();
+    const categoryData = category ? local.categories.find((item) => item.slug === category) : undefined;
     const categorySlugs = categoryData?.productCategorySlugs.length ? categoryData.productCategorySlugs : category ? [category] : [];
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = snapshot.rows.filter((row) => {
+    const matches = local.rows.filter((row) => {
         if (categorySlugs.length && !categorySlugs.includes(row.c)) return false;
         if (brand && row.bs !== brand) return false;
         const haystack = `${row.pn} ${row.t} ${row.b} ${row.ty}`.toLowerCase();
         return tokens.every((token) => haystack.includes(token));
     });
-    const start = (safePage - 1) * safeLimit;
+    const start = (page - 1) * pageSize;
     return {
-        items: matches.slice(start, start + safeLimit),
-        hasMore: start + safeLimit < matches.length,
-        source: snapshot.source,
+        items: matches.slice(start, start + pageSize),
+        hasMore: start + pageSize < matches.length,
+        source: "fallback",
     };
 }
 
+function productQueryPath(query: { page: number; limit: number; q?: string; category?: string; brand?: string }) {
+    const search = new URLSearchParams({ page: String(query.page), limit: String(query.limit) });
+    if (query.q) search.set("q", query.q);
+    if (query.category) search.set("category", query.category);
+    if (query.brand) search.set("brand", query.brand);
+    return `/products?${search.toString()}`;
+}
+
+export async function getCatalogProducts({ q = "", category, brand, page = 1, pageSize = 24 }: CatalogQuery = {}): Promise<CatalogResult> {
+    const safePage = Math.max(1, Math.floor(page));
+    const safeLimit = Math.min(100, Math.max(1, Math.floor(pageSize)));
+    const search = q.trim();
+
+    if (apiConfig()) {
+        const result = await getJson<ApiPage<Record<string, unknown>>>(productQueryPath({
+            page: safePage,
+            limit: safeLimit,
+            q: search || undefined,
+            category: category || undefined,
+            brand: brand || undefined,
+        }));
+        if (result && Array.isArray(result.data)) {
+            const total = Number(result.pagination?.total ?? result.meta?.total);
+            const totalPages = readTotalPages(result);
+            const hasMore = Number.isInteger(total)
+                ? safePage * safeLimit < total
+                : totalPages !== null ? safePage < totalPages : result.data.length === safeLimit;
+            const items = result.data.map(toSlim).filter((row) => row.s && row.pn);
+            return { items, hasMore, source: "api" };
+        }
+    }
+    return queryFallbackProducts({ q: search, category, brand, page: safePage, pageSize: safeLimit });
+}
+
 export async function getCatalogProduct(slug: string): Promise<Product | null> {
-    const snapshot = await currentSnapshot();
-    if (snapshot.source === "api") return snapshot.products.get(slug) ?? null;
+    if (apiConfig()) {
+        const result = await requestJson<unknown>(`/products/${encodeURIComponent(slug)}`);
+        if (result.ok) {
+            const raw = unwrapData(result.data);
+            return raw ? toProduct(raw) : null;
+        }
+        if (result.notFound) return null;
+    }
     if (!fallback().products.has(slug)) return null;
     return getProduct(slug);
 }
@@ -521,3 +548,39 @@ export async function getCatalogProductByPartNumber(partNumber: string): Promise
     return result.items.find((row) => row.pn.toLowerCase().replace(/[^a-z0-9]/g, "") === normalized) ?? null;
 }
 
+export async function getCatalogProductTotal(): Promise<number> {
+    if (!apiConfig()) return fallback().rows.length;
+    if (productTotalCache && Date.now() - productTotalCache.loadedAt < PRODUCT_TOTAL_TTL_MS) return productTotalCache.total;
+    const result = await getJson<ApiPage<Record<string, unknown>>>("/products?page=1&limit=1");
+    if (result && Array.isArray(result.data)) {
+        const total = Number(result.pagination?.total ?? result.meta?.total);
+        if (Number.isInteger(total) && total >= 0) {
+            productTotalCache = { total, loadedAt: Date.now() };
+            return total;
+        }
+    }
+    return fallback().rows.length;
+}
+
+/** Fetch a slice of slim product rows without materialising the whole external catalog. */
+export async function getCatalogProductRows(offset: number, limit: number): Promise<Slim[]> {
+    const start = Math.max(0, Math.floor(offset));
+    const count = Math.max(0, Math.floor(limit));
+    if (!count) return [];
+    if (!apiConfig()) return fallback().rows.slice(start, start + count);
+
+    const firstPage = Math.floor(start / API_PAGE_SIZE) + 1;
+    const skip = start % API_PAGE_SIZE;
+    const pagesNeeded = Math.ceil((skip + count) / API_PAGE_SIZE);
+    const pageNumbers = Array.from({ length: pagesNeeded }, (_, index) => firstPage + index);
+    const pages = await Promise.all(pageNumbers.map((pageNumber) =>
+        getJson<ApiPage<Record<string, unknown>>>(`/products?page=${pageNumber}&limit=${API_PAGE_SIZE}`),
+    ));
+    if (pages.some((page) => !page || !Array.isArray(page.data))) return fallback().rows.slice(start, start + count);
+
+    const rows: Slim[] = [];
+    for (const page of pages) {
+        for (const raw of page!.data) rows.push(toSlim(raw));
+    }
+    return rows.slice(skip, skip + count);
+}

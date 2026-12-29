@@ -1,5 +1,5 @@
 import { getIndustries, getManifest, getPosts } from "@/lib/data";
-import { getCatalogSnapshot } from "@/lib/catalog";
+import { getCatalogBrands, getCatalogCategories, getCatalogProductRows } from "@/lib/catalog";
 import { KEYWORD_MAP } from "@/lib/keywords";
 import { sitemapFiles, STATIC_PATHS, productPageCount } from "@/lib/sitemap";
 import { SITE, abs } from "@/lib/site";
@@ -283,11 +283,12 @@ export async function buildReport(origin = `http://127.0.0.1:${process.env.PORT 
     listed = children.flatMap((r) => (r.ok ? sitemapLocs(r.body) : []));
   }
 
-  const [catalog, m] = await Promise.all([getCatalogSnapshot(), Promise.resolve(getManifest())]);
-  const { categories: cats, brands } = catalog;
+  const [cats, brands, firstRows, m] = await Promise.all([
+    getCatalogCategories(), getCatalogBrands(), getCatalogProductRows(0, 1), Promise.resolve(getManifest()),
+  ]);
   const inds = getIndustries(), posts = getPosts();
   const keywordPaths = [...new Set(KEYWORDS.map((k) => k.targetPath).filter(isRealPath))];
-  const firstProduct = catalog.rows[0];
+  const firstProduct = firstRows[0];
   const paths = [...new Set([
     ...STATIC_PATHS,
     ...keywordPaths,

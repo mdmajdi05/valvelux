@@ -38,32 +38,32 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={webPageLd(`${SITE.name} aircraft and turbine spare parts`, "/", DESC)} />
-      <section className="home-hero relative isolate overflow-hidden text-white">
-        <Image src="/images/turbine-spare.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
+      <section className="home-hero relative isolate overflow-hidden bg-[#e7eaed] text-ink">
+        <Image src="/images/turbine-spare.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover opacity-60" />
         <div className="home-hero__scrim absolute inset-0 -z-10" aria-hidden="true" />
-        <div className="container-x relative grid min-h-155 items-center gap-12 py-16 lg:min-h-170 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-20">
+        <div className="container-x relative grid min-h-[30rem] items-center gap-8 py-12 lg:min-h-[34rem] lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-14">
           <div className="max-w-2xl">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/75 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink-soft backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-amber" aria-hidden="true" /> Aircraft · Turbine · Industrial
             </p>
-            <h1 className="max-w-2xl text-4xl font-bold leading-[1.08] text-white! md:text-6xl">Aircraft &amp; turbine spares.<br /><span className="text-amber">Right part. Right paperwork.</span></h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-white/90">{SITE.name} supports operators, MRO teams and plant engineers with aircraft and turbine spares, carefully identified and quoted with the paperwork that matters.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><QuoteButton /><Link href="/categories" className="btn btn-light border-white/50 text-white hover:bg-white/10 hover:text-white">Browse categories</Link></div>
-            <dl className="mt-12 grid max-w-md grid-cols-3 border-t border-white/25 pt-5">
-              {[[cats.length, "categories"], [brands.length, "brands"], [inds.length, "industries"]].map(([n, l]) => (<div key={l as string}><dt className="text-sm text-white/75">{l}</dt><dd className="mono mt-1 text-3xl font-bold text-white">{n}</dd></div>))}
+            <h1 className="max-w-2xl text-3xl font-bold leading-[1.1] text-ink! md:text-5xl">Aircraft &amp; turbine spares.<br /><span className="text-amber-600">Right part. Right paperwork.</span></h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-ink-soft">{SITE.name} supports operators, MRO teams and plant engineers with aircraft and turbine spares, carefully identified and quoted with the paperwork that matters.</p>
+            <div className="mt-6 flex flex-wrap gap-3"><QuoteButton /><Link href="/categories" className="btn btn-ghost">Browse categories</Link></div>
+            <dl className="mt-8 grid max-w-md grid-cols-3 border-t border-ink/15 pt-4">
+              {[[cats.length, "categories"], [brands.length, "brands"], [inds.length, "industries"]].map(([n, l]) => (<div key={l as string}><dt className="text-xs text-ink-soft">{l}</dt><dd className="mono mt-1 text-2xl font-bold text-ink">{n}</dd></div>))}
             </dl>
           </div>
-          <div className="w-full max-w-lg justify-self-end rounded-xl border border-white/20 bg-[#08182B]/85 p-6 shadow-2xl shadow-black/30 backdrop-blur-md sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber">Fast part lookup</p>
-            <h2 className="mt-3 text-2xl font-bold text-white! sm:text-3xl">Know the part number?</h2>
-            <p className="mt-3 leading-7 text-white/80">Search our catalogue. An exact match opens the product details; a partial match shows related listings to help you find the right component.</p>
-            <form action={searchPartNumber} className="mt-6">
-              <label htmlFor="hero-part-number" className="mb-2 block text-sm font-semibold text-white">Manufacturer part number</label>
+          <div className="w-full max-w-lg justify-self-end rounded-xl border border-line bg-white/95 p-5 shadow-2xl shadow-ink/10 backdrop-blur-md sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Fast part lookup</p>
+            <h2 className="mt-2 text-xl font-bold text-ink! sm:text-2xl">Know the part number?</h2>
+            <p className="mt-2 text-sm leading-6 text-ink-soft">Search our catalogue. An exact match opens the product details; a partial match shows related listings to help you find the right component.</p>
+            <form action={searchPartNumber} className="mt-4">
+              <label htmlFor="hero-part-number" className="mb-2 block text-sm font-semibold text-ink">Manufacturer part number</label>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <input id="hero-part-number" name="partNumber" required maxLength={80} autoComplete="off" placeholder="e.g. 1234-AB-567" className="field min-w-0 flex-1 border-white/30 bg-white text-ink placeholder:text-ink-soft" />
+                <input id="hero-part-number" name="partNumber" required maxLength={80} autoComplete="off" placeholder="e.g. 1234-AB-567" className="field min-w-0 flex-1 bg-white text-ink placeholder:text-ink-soft" />
                 <button type="submit" className="btn btn-primary shrink-0"><Search size={17} aria-hidden />Search parts</button>
               </div>
-              <p className="mt-3 text-xs leading-5 text-white/70">Use the number shown on your equipment or documentation. No exact result? We’ll show the closest catalogue matches.</p>
+              <p className="mt-3 text-xs leading-5 text-ink-soft">Use the number shown on your equipment or documentation. No exact result? We’ll show the closest catalogue matches.</p>
             </form>
           </div>
         </div>
