@@ -26,7 +26,9 @@ export default async function CategoryPage({ params }: P) {
     getCatalogProducts({ category: c.slug }), getCatalogBrands(), getCatalogCategories(),
   ]);
   const industries = getIndustries().filter((i) => c.industryIds.includes(i.id));
-  const brand = brands.find((b) => b.categories.includes(c.slug));
+  const categoryBrands = brands.filter((b) => b.categories.includes(c.slug));
+  const availableBrands = categoryBrands.length ? categoryBrands : brands;
+  const brand = categoryBrands[0];
   const others = categories.filter((x) => x.slug !== c.slug && x.group === c.group).slice(0, 4);
   return (
     <>
@@ -47,7 +49,7 @@ export default async function CategoryPage({ params }: P) {
       </div>
 
       <section className="bg-mist py-12" aria-labelledby="lst"><div className="container-x"><h2 id="lst" className="mb-6 text-2xl font-bold">Part listings in {c.name}</h2>
-        <ProductBrowser lockCategory={c.slug} categories={[]} brands={brands.map((b) => ({ slug: b.slug, name: b.name }))} initial={initial} initialState={{ q: "", category: c.slug, brand: "", page: 1 }} /></div></section>
+        <ProductBrowser key={c.slug} lockCategory={c.slug} categories={[]} brands={availableBrands.map((b) => ({ slug: b.slug, name: b.name }))} initial={initial} initialState={{ q: "", category: c.slug, brand: "", page: 1 }} /></div></section>
 
       {others.length > 0 && <section className="container-x py-10"><h2 className="text-xl font-bold">Related categories</h2><ul className="mt-4 flex flex-wrap gap-3">{others.map((o) => <li key={o.slug}><Link className="btn btn-ghost" href={`/categories/${o.slug}`}>{o.name}</Link></li>)}</ul></section>}
       <CtaBand />

@@ -1,0 +1,125 @@
+"use client";
+import { useDeferredValue, useMemo, useState } from "react";
+import Link from "next/link";
+import { Search, X } from "lucide-react";
+import { CategoryCard } from "@/components/ui";
+import type { Category } from "@/lib/data";
+
+function matchesQuery(value: string, query: string) {
+  return value.toLowerCase().includes(query);
+}
+
+export function CategoryDirectory({ categories }: { categories: Category[] }) {
+  const [query, setQuery] = useState("");
+  const [group, setGroup] = useState("");
+  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
+
+  const groups = useMemo(() => [...new Set(categories.map((category) => category.group))], [categories]);
+  const filtered = useMemo(() => categories.filter((category) => {
+    if (group && category.group !== group) return false;
+    if (!deferredQuery) return true;
+    return matchesQuery(`${category.name} ${category.slug} ${category.description} ${category.group}`, deferredQuery);
+  }), [categories, group, deferredQuery]);
+  const visibleGroups = useMemo(() => [...new Set(filtered.map((category) => category.group))], [filtered]);
+
+  return (
+    <div className="container-x py-12">
+      <form role="search" onSubmit={(event) => event.preventDefault()} className="mb-10 grid gap-3 border border-line bg-mist p-4 md:grid-cols-[2fr_1fr_auto]">
+        <div>
+          <label htmlFor="category-filter" className="label">Filter categories</label>
+          <div className="relative">
+            <Search size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden />
+            <input id="category-filter" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search category name, type or platform" className="field pr-10" />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="category-group" className="label">Category group</label>
+          <select id="category-group" className="field" value={group} onChange={(event) => setGroup(event.target.value)}>
+            <option value="">All groups</option>
+            {groups.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </div>
+        {(query || group) && (
+          <div className="flex items-end">
+            <button type="button" className="btn btn-ghost" onClick={() => { setQuery(""); setGroup(""); }}>
+              <X size={15} aria-hidden /> Clear
+            </button>
+          </div>
+        )}
+      </form>
+
+      <p className="mb-6 text-sm text-ink-soft" aria-live="polite">
+        Showing {filtered.length} of {categories.length} categories
+      </p>
+
+      {visibleGroups.length === 0 ? (
+        <div className="plate p-6">
+          <h2 className="text-lg font-bold">No categories match this filter</h2>
+          <p className="mt-2 text-sm leading-6">Try a different category name or clear the filters.</p>
+        </div>
+      ) : (
+        <div className="space-y-12">
+          {visibleGroups.map((name) => (
+            <section key={name} aria-labelledby={`g-${name.replace(/\W+/g, "")}`}>
+              <h2 id={`g-${name.replace(/\W+/g, "")}`} className="text-2xl font-bold">{name}</h2>
+              <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filtered.filter((category) => category.group === name).map((category) => (
+                  <li key={category.slug}><CategoryCard c={category} /></li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BrandDirectory({ brands }: { brands: { slug: string; name: string }[] }) {
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
+  const filtered = useMemo(
+    () => brands.filter((brand) => !deferredQuery || matchesQuery(`${brand.name} ${brand.slug}`, deferredQuery)),
+    [brands, deferredQuery],
+  );
+
+  return (
+    <div className="container-x py-12">
+      <form role="search" onSubmit={(event) => event.preventDefault()} className="mb-6 border border-line bg-mist p-4">
+        <label htmlFor="brand-filter" className="label">Filter brands</label>
+        <div className="relative">
+          <Search size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden />
+          <input id="brand-filter" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search brand or manufacturer" className="field pr-10" />
+        </div>
+        {query && (
+          <button type="button" className="btn btn-ghost mt-3" onClick={() => setQuery("")}>
+            <X size={15} aria-hidden /> Clear
+          </button>
+        )}
+      </form>
+
+      <p className="mb-5 text-sm text-ink-soft" aria-live="polite">
+        Showing {filtered.length} of {brands.length} brands
+      </p>
+
+      {filtered.length === 0 ? (
+        <div className="plate p-6">
+          <h2 className="text-lg font-bold">No brands match this filter</h2>
+          <p className="mt-2 text-sm leading-6">Try a different brand or manufacturer name.</p>
+        </div>
+      ) : (
+        <ul className="grid gap-px sm:grid-cols-2 lg:grid-cols-4">
+          <li className="sr-only">Brand list</li>
+          {filtered.map((brand) => (
+            <li key={brand.slug}>
+              <Link href={`/brands/${brand.slug}`} className="plate block h-full p-5 hover:bg-mist">
+                <span className="text-lg font-bold">{brand.name}</span>
+                <span className="mt-2 block text-sm text-blue">Browse parts</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

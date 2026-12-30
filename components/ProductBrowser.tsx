@@ -16,7 +16,12 @@ export default function ProductBrowser({ categories, brands, lockCategory, lockB
   const [s, setS] = useState<State>({ ...initialState, category: lockCategory ?? initialState.category, brand: lockBrand ?? initialState.brand });
   const [typed, setTyped] = useState(s.q);
 
-  useEffect(() => { const t = setTimeout(() => setS((p) => (p.q === typed.trim() ? p : { ...p, q: typed.trim(), page: 1 })), 300); return () => clearTimeout(t); }, [typed]);
+  useEffect(() => {
+    const next = typed.trim();
+    if (next === s.q) return;
+    const t = setTimeout(() => setS((p) => (p.q === next ? p : { ...p, q: next, page: 1 })), 300);
+    return () => clearTimeout(t);
+  }, [typed, s.q]);
   useEffect(() => {
     if (!syncUrl) return;
     const sp = new URLSearchParams();

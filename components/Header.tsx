@@ -28,11 +28,14 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const navRef = useRef<HTMLElement | null>(null);
+  const previousPath = useRef<string | null>(null);
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const tab = MEGA_TABS[activeTab];
 
   useEffect(() => {
+    if (previousPath.current === path) return;
+    previousPath.current = path;
     setOpen(false);
     setMenuOpen(false);
   }, [path]);

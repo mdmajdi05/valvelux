@@ -4,7 +4,10 @@ import { shardIndex } from "@/lib/shard";
 import { slugify } from "@/lib/utils";
 
 const GEN = path.join(process.cwd(), "data", "generated");
+const RAW = path.join(process.cwd(), "data", "raw");
 const cache = new Map<string, unknown>();
+const derivedCache = new Map<string, { version: string; value: unknown }>();
+const canonicalCache = new Map<string, { signature: string; items: RefItem[] }>();
 
 function readJson<T>(rel: string, fallback: T): T {
   if (cache.has(rel)) return cache.get(rel) as T;
@@ -17,6 +20,68 @@ function readJson<T>(rel: string, fallback: T): T {
   }
 }
 
+function rawFileSignature(fileName: string): string {
+  try {
+    const stat = fs.statSync(path.join(RAW, fileName));
+    return `${stat.mtimeMs}:${stat.size}`;
+  } catch {
+    return "missing";
+  }
+}
+
+export function getCanonicalFilterVersion(): string {
+  return `${rawFileSignature("categories.js")}|${rawFileSignature("brands.js")}`;
+}
+
+function parseExportedRefs(filePath: string, exportName: string): RefItem[] {
+  try {
+    const text = fs.readFileSync(filePath, "utf8");
+    const marker = `export const ${exportName}`;
+    const markerIndex = text.indexOf(marker);
+    if (markerIndex < 0) return [];
+    const eqIndex = text.indexOf("=", markerIndex + marker.length);
+    const first = text.indexOf("[", eqIndex);
+    const last = text.lastIndexOf("]");
+    if (eqIndex < 0 || first < 0 || last < first) return [];
+    const parsed: unknown = JSON.parse(text.slice(first, last + 1));
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is { slug: string; name?: unknown } =>
+        Boolean(item) && typeof item === "object" && typeof (item as { slug?: unknown }).slug === "string" && Boolean((item as { slug: string }).slug.trim()),
+      )
+      .map((item) => ({
+        slug: item.slug.trim(),
+        name: typeof item.name === "string" && item.name.trim() ? item.name.trim() : item.slug.trim(),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function readCanonicalList(fileName: string, exportName: string, fallbackRel: string): RefItem[] {
+  const filePath = path.join(RAW, fileName);
+  const signature = rawFileSignature(fileName);
+  if (signature !== "missing") {
+    const hit = canonicalCache.get(fileName);
+    if (hit && hit.signature === signature) return hit.items;
+    const items = parseExportedRefs(filePath, exportName);
+    if (items.length) {
+      canonicalCache.set(fileName, { signature, items });
+      return items;
+    }
+  }
+  return readJson<RefItem[]>(fallbackRel, []);
+}
+
+function derivedByCanonical<T>(key: string, build: () => T): T {
+  const version = getCanonicalFilterVersion();
+  const hit = derivedCache.get(key);
+  if (hit && hit.version === version) return hit.value as T;
+  const value = build();
+  derivedCache.set(key, { version, value });
+  return value;
+}
+
 /* ───────────── types ───────────── */
 export type Manifest = { total: number; shards: number; chunkSize: number; slimChunks: number; brands: { slug: string; name: string; count: number }[]; categories: Record<string, number>; generatedAt: string };
 export type Product = {
@@ -24,8 +89,9 @@ export type Product = {
   manufacturer: string; brandSlug: string; condition: string; type: string; typeSlug: string; crossReferences: string[];
   specifications: Record<string, unknown>; tags: string[]; nsn: string; cage: string; fsc: string; fsg: string; updatedAt: string;
 };
-export type Slim = { s: string; pn: string; t: string; c: string; b: string; bs: string; ty: string; cd: string; u: string };
-export type Category = { slug: string; name: string; description: string; group: string; kind: "site" | "product" | "part"; icon: string; image?: string; features: string[]; manufacturer?: string; industryIds: string[]; productCategorySlugs: string[] };
+export type Slim = { s: string; pn: string; t: string; c: string; tc?: string[]; b: string; bs: string; ty: string; cd: string; u: string };
+export type RefItem = { slug: string; name: string };
+export type Category = { slug: string; name: string; description: string; group: string; kind: "site" | "product" | "part"; icon: string; image?: string; features: string[]; manufacturer?: string; industryIds: string[]; productCategorySlugs: string[]; productCount?: number };
 export type Brand = { slug: string; name: string; productCount: number; categories: string[] };
 export type Industry = { id: string; name: string; slug: string; icon: string; description: string; longDescription: string; keyParts: string[] };
 export type Section = { h2: string; paragraphs: string[]; list?: string[] };
@@ -35,6 +101,26 @@ export type MegaMenuGroup = { title: string; items: MegaMenuItem[] };
 
 /* ───────────── manifest / products ───────────── */
 export const getManifest = () => readJson<Manifest>("manifest.json", { total: 0, shards: 64, chunkSize: 5000, slimChunks: 0, brands: [], categories: {}, generatedAt: "" });
+
+/* ───────────── canonical filter lists (data/raw/brands.js, categories.js) ───────────── */
+export const getCanonicalCategories = () => readCanonicalList("categories.js", "categories", "content/categories-list.json");
+export const getCanonicalBrands = () => readCanonicalList("brands.js", "brands", "content/brands-list.json");
+
+export function getCanonicalCategorySet(): Set<string> {
+  return derivedByCanonical("canonicalCategorySet", () => new Set(getCanonicalCategories().map((item) => item.slug)));
+}
+
+export function getCanonicalBrandSet(): Set<string> {
+  return derivedByCanonical("canonicalBrandSet", () => new Set(getCanonicalBrands().map((item) => item.slug)));
+}
+
+export const getCanonicalBrandMap = () =>
+  derivedByCanonical("canonicalBrandMap", () => new Map(getCanonicalBrands().map((item) => [item.slug, item.name])));
+
+/** Category slugs attached to a product: its primary category plus canonical category slugs from tags. */
+export function rowCategorySlugs(row: Pick<Slim, "c" | "tc">): string[] {
+  return [...new Set([row.c, ...(row.tc ?? [])].filter(Boolean))];
+}
 
 export function getProduct(slug: string): Product | null {
   const m = getManifest();
@@ -82,10 +168,14 @@ export function queryProducts({ q = "", category, brand, page = 1, pageSize = 24
   const matchingCategories = categoryData?.productCategorySlugs.length
     ? categoryData.productCategorySlugs
     : category ? [category] : [];
+  const directCategory = category ? rows.some((row) => rowCategorySlugs(row).includes(category)) : false;
   const hits: { r: Slim; score: number }[] = [];
   for (let i = 0; i < rows.length && hits.length < (tokens.length ? Math.max(want, 2000) : want); i++) {
     const r = rows[i];
-    if (category && !matchingCategories.includes(r.c)) continue;
+    if (category) {
+      const cats = rowCategorySlugs(r);
+      if (directCategory ? !cats.includes(category) : !matchingCategories.some((slug) => cats.includes(slug))) continue;
+    }
     if (platformPattern && !platformPattern.test(`${r.pn} ${r.t}`)) continue;
     if (brand && r.bs !== brand) continue;
     let score = 0;
@@ -103,8 +193,15 @@ export function queryProducts({ q = "", category, brand, page = 1, pageSize = 24
 
 export function relatedProducts(p: Product, n = 6): Slim[] {
   const { rows } = getIndex();
+  const canonical = getCanonicalCategorySet();
+  const productCats = new Set([p.category, ...p.tags.filter((tag) => canonical.size === 0 || canonical.has(tag))].filter(Boolean));
   const out: Slim[] = [];
-  for (const r of rows) { if (r.s !== p.slug && (r.c === p.category || r.bs === p.brandSlug)) { out.push(r); if (out.length >= n) break; } }
+  for (const r of rows) {
+    if (r.s !== p.slug && (rowCategorySlugs(r).some((slug) => productCats.has(slug)) || r.bs === p.brandSlug)) {
+      out.push(r);
+      if (out.length >= n) break;
+    }
+  }
   return out;
 }
 
@@ -115,10 +212,12 @@ export function getFeaturedCategoryMenu(categoryLimit = 5, productsPerCategory =
   const { rows } = getIndex();
   const grouped = new Map<string, { count: number; products: Slim[] }>();
   for (const row of rows) {
-    const group = grouped.get(row.c) ?? { count: 0, products: [] };
-    group.count++;
-    if (group.products.length < productsPerCategory) group.products.push(row);
-    grouped.set(row.c, group);
+    for (const categorySlug of rowCategorySlugs(row)) {
+      const group = grouped.get(categorySlug) ?? { count: 0, products: [] };
+      group.count++;
+      if (group.products.length < productsPerCategory) group.products.push(row);
+      grouped.set(categorySlug, group);
+    }
   }
   return categories
     .map((category) => ({
@@ -149,41 +248,59 @@ const ICON_BY_KEYWORD: [RegExp, string][] = [
 ];
 const iconFor = (name: string) => ICON_BY_KEYWORD.find(([re]) => re.test(name))?.[1] ?? "settings";
 
+const FALLBACK_PRODUCT_CATEGORY_RULES: [RegExp, string[]][] = [
+  [/hot-stock/i, ["aircraft-spare-parts"]],
+  [/automation|electrical-components|industrial-automation|control/i, ["automation-controls"]],
+  [/instrument|sensor|generator|heater|thermal/i, ["instrumentation"]],
+  [/motor|bearing|mechanical|transmission/i, ["mechanical-transmission-bearings"]],
+  [/fuel|valve|actuator|hydraulic|pump|compressor/i, ["engine-accessories"]],
+];
+const fallbackProductCategorySlugs = (slug: string, name: string) =>
+  FALLBACK_PRODUCT_CATEGORY_RULES.find(([pattern]) => pattern.test(`${slug} ${name}`))?.[1] ?? ["turbine-engine-components"];
+
 export function getCategories(): Category[] {
-  const hit = cache.get("__cats") as Category[] | undefined;
-  if (hit) return hit;
-  const list: Category[] = [];
-  const seen = new Set<string>();
-  const add = (c: Category) => { if (!seen.has(c.slug)) { seen.add(c.slug); list.push(c); } };
-  for (const s of readJson<any[]>("content/site-categories.json", [])) {
-    const img = s.image && fs.existsSync(path.join(process.cwd(), "public", s.image)) ? s.image : undefined;
-    add({ slug: s.slug, name: s.name, description: s.description, group: s.group || "Gas turbine platforms", kind: "site", icon: s.icon || iconFor(s.name), image: img, features: s.features || [], industryIds: [], productCategorySlugs: s.categorySlugs || [] });
-  }
-  const raw = rawCats();
-  for (const p of raw.productCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description, group: GROUPS.product, kind: "product", icon: iconFor(p.name), features: [], industryIds: p.industryIds || [], productCategorySlugs: [] });
-  for (const p of raw.partCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description || "", group: GROUPS.part, kind: "part", icon: iconFor(p.name), features: [], manufacturer: p.manufacturer, industryIds: p.industryIds || [], productCategorySlugs: [] });
-  cache.set("__cats", list);
-  return list;
+  return derivedByCanonical("categories", () => {
+    const list: Category[] = [];
+    const seen = new Set<string>();
+    const add = (c: Category) => { if (!seen.has(c.slug)) { seen.add(c.slug); list.push(c); } };
+    for (const s of readJson<any[]>("content/site-categories.json", [])) {
+      const img = s.image && fs.existsSync(path.join(process.cwd(), "public", s.image)) ? s.image : undefined;
+      add({ slug: s.slug, name: s.name, description: s.description, group: s.group || "Gas turbine platforms", kind: "site", icon: s.icon || iconFor(s.name), image: img, features: s.features || [], industryIds: [], productCategorySlugs: s.categorySlugs || [] });
+    }
+    const raw = rawCats();
+    for (const p of raw.productCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description, group: GROUPS.product, kind: "product", icon: iconFor(p.name), features: [], industryIds: p.industryIds || [], productCategorySlugs: [] });
+    for (const p of raw.partCategories ?? []) add({ slug: p.slug, name: p.name, description: p.description || "", group: GROUPS.part, kind: "part", icon: iconFor(p.name), features: [], manufacturer: p.manufacturer, industryIds: p.industryIds || [], productCategorySlugs: [] });
+    const canonical = new Map(getCanonicalCategories().map((item) => [item.slug, item]));
+    for (const item of canonical.values()) {
+      if (!seen.has(item.slug)) add({ slug: item.slug, name: item.name, description: `${item.name} spare parts and components available by written quotation.`, group: "Component categories", kind: "product", icon: iconFor(item.name), features: [], industryIds: [], productCategorySlugs: fallbackProductCategorySlugs(item.slug, item.name) });
+    }
+    return canonical.size ? list.filter((category) => canonical.has(category.slug)) : list;
+  });
 }
 export const getCategory = (slug: string) => getCategories().find((c) => c.slug === slug) ?? null;
 
 const NOT_A_BRAND = new Set(["various", "na", "n-a", ""]);
 export function getBrands(): Brand[] {
-  const hit = cache.get("__brands") as Brand[] | undefined;
-  if (hit) return hit;
-  const map = new Map<string, Brand>();
-  for (const b of getManifest().brands) if (!NOT_A_BRAND.has(b.slug)) map.set(b.slug, { slug: b.slug, name: b.name, productCount: b.count, categories: [] });
-  for (const c of getCategories()) {
-    if (!c.manufacturer) continue;
-    const slug = slugify(c.manufacturer);
-    if (NOT_A_BRAND.has(slug)) continue;
-    const b = map.get(slug) ?? { slug, name: c.manufacturer, productCount: 0, categories: [] };
-    b.categories.push(c.slug);
-    map.set(slug, b);
-  }
-  const list = [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
-  cache.set("__brands", list);
-  return list;
+  return derivedByCanonical("brands", () => {
+    const map = new Map<string, Brand>();
+    const canonicalBrands = getCanonicalBrandMap();
+    const canonicalSlugs = getCanonicalBrandSet();
+    for (const b of getManifest().brands) {
+      if (NOT_A_BRAND.has(b.slug)) continue;
+      if (canonicalSlugs.size && !canonicalSlugs.has(b.slug)) continue;
+      map.set(b.slug, { slug: b.slug, name: canonicalBrands.get(b.slug) || b.name, productCount: b.count, categories: [] });
+    }
+    for (const c of getCategories()) {
+      if (!c.manufacturer) continue;
+      const slug = slugify(c.manufacturer);
+      if (NOT_A_BRAND.has(slug)) continue;
+      if (canonicalSlugs.size && !canonicalSlugs.has(slug)) continue;
+      const b = map.get(slug) ?? { slug, name: canonicalBrands.get(slug) || c.manufacturer, productCount: 0, categories: [] };
+      b.categories.push(c.slug);
+      map.set(slug, b);
+    }
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  });
 }
 export const getBrand = (slug: string) => getBrands().find((b) => b.slug === slug) ?? null;
 export const getIndustries = () => rawCats().industries ?? [];

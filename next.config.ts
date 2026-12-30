@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 60 * 60 * 24 * 30 },
   // Sharded JSON is read with fs at runtime, so it must be traced into serverless / standalone builds.
   // Use "/*" (documented global route glob) so Vercel bundles the fallback data for every server route.
-  outputFileTracingIncludes: { "/*": ["./data/generated/**/*", "./public/images/categories/*"] },
+  outputFileTracingIncludes: { "/*": ["./data/generated/**/*", "./data/raw/categories.js", "./data/raw/brands.js", "./public/images/categories/*"] },
   experimental: { optimizePackageImports: ["lucide-react"] },
   async redirects() {
     return [

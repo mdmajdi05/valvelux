@@ -1,9 +1,15 @@
 import "server-only";
 import {
+    getCanonicalBrandMap,
+    getCanonicalBrands,
+    getCanonicalBrandSet,
+    getCanonicalCategorySet,
+    getCanonicalFilterVersion,
     getCategories,
     getManifest,
     getProduct,
     getSlimChunk,
+    rowCategorySlugs,
     type Brand,
     type Category,
     type Product,
@@ -19,7 +25,7 @@ type ApiPage<T> = {
     totalPages?: number;
     meta?: { totalPages?: number; total?: number };
 };
-type CatalogFallback = { rows: Slim[]; categories: Category[]; brands: Brand[]; products: Set<string> };
+type CatalogFallback = { rows: Slim[]; categories: Category[]; brands: Brand[]; products: Set<string>; directCategories: Set<string> };
 type ListSource = "api" | "fallback";
 type ListEntry<T> = { items: T[]; loadedAt: number; source: ListSource };
 type ListState<T> = { cache?: ListEntry<T>; refresh?: Promise<ListEntry<T>>; retryAt: number };
@@ -37,6 +43,7 @@ const API_SNAPSHOT_TIMEOUT_MS = envInt("CATALOG_API_SNAPSHOT_TIMEOUT_MS", 45_000
 const API_REQUEST_INTERVAL_MS = envInt("CATALOG_API_REQUEST_INTERVAL_MS", 0, 0, 5_000);
 const API_CONCURRENCY = envInt("CATALOG_API_CONCURRENCY", 10, 1, 16);
 let fallbackCache: CatalogFallback | undefined;
+let fallbackCacheVersion = "";
 let productTotalCache: { total: number; loadedAt: number } | undefined;
 let lastApiRequestAt = 0;
 let apiRequestQueue = Promise.resolve();
@@ -84,6 +91,13 @@ function describeError(error: unknown) {
     if (error.name === "TimeoutError" || error.name === "AbortError") return "request timed out";
     const cause = (error as Error & { cause?: { code?: string } }).cause;
     return cause?.code ? `${error.message} (${cause.code})` : error.message;
+}
+
+function isDynamicServerUsage(error: unknown) {
+    if (!error || typeof error !== "object") return false;
+    const record = error as { digest?: unknown; message?: unknown };
+    return record.digest === "DYNAMIC_SERVER_USAGE"
+        || (typeof record.message === "string" && record.message.includes("Dynamic server usage"));
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -159,6 +173,9 @@ async function requestJson<T>(path: string, signal?: AbortSignal): Promise<ApiRe
             }
             return { ok: true, data: (await response.json()) as T };
         } catch (error) {
+            // Let Next.js opt the current route into dynamic rendering instead of
+            // treating static-prerender fetches as a failed external request.
+            if (isDynamicServerUsage(error)) throw error;
             logApiFailure(`${path}: ${describeError(error)}`);
             if (attempt < 2 && !signal?.aborted) {
                 await wait(250 * attempt);
@@ -193,66 +210,107 @@ function uniqueBySlug<T extends { slug: string }>(values: (T | null)[]): T[] {
     return [...bySlug.values()];
 }
 
+function categoryTags(tags: unknown): string[] {
+    const canonical = getCanonicalCategorySet();
+    return uniqueStrings(tags).filter((tag) => canonical.size === 0 || canonical.has(tag));
+}
+
+function rowHasCategory(row: Slim, slug: string): boolean {
+    return row.c === slug || (row.tc?.includes(slug) ?? false);
+}
+
+function platformPatternFor(category: Category | null | undefined): RegExp | null {
+    if (!category || category.kind !== "site") return null;
+    const model = category.slug.match(/^(lm(?:s)?\d{3,4}|ft8|rb211)/i)?.[1];
+    const platform = model ? model.toLowerCase() : (() => {
+        const frame = category.slug.match(/^ge-frame-(\d+[a-z]?)/i)?.[1];
+        return frame ? `frame ${frame.toLowerCase()}` : "";
+    })();
+    if (!platform) return null;
+    return new RegExp(`(^|[^a-z0-9])${platform.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`, "i");
+}
+
+function categoryMatcher(category: Category, directCategories: Set<string>): (row: Slim) => boolean {
+    if (directCategories.has(category.slug)) {
+        return (row) => rowHasCategory(row, category.slug);
+    }
+    const mapped = category.productCategorySlugs.length ? category.productCategorySlugs : [category.slug];
+    return (row) => mapped.some((slug) => rowHasCategory(row, slug));
+}
+
+function matchedRowsForCategory(rows: Slim[], category: Category, directCategories: Set<string>): Slim[] {
+    const matcher = categoryMatcher(category, directCategories);
+    const matched = rows.filter(matcher);
+    const pattern = platformPatternFor(category);
+    if (!pattern) return matched;
+    const narrowed = matched.filter((row) => pattern.test(`${row.pn} ${row.t}`));
+    return narrowed.length ? narrowed : matched;
+}
+
 function fallback(): CatalogFallback {
-    if (fallbackCache) return fallbackCache;
+    const version = getCanonicalFilterVersion();
+    if (fallbackCache && fallbackCacheVersion === version) return fallbackCache;
 
     const manifest = getManifest();
     const topCategories = new Set(
-        Object.entries(manifest.categories).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([slug]) => slug),
+        Object.entries(manifest.categories).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([slug]) => slug),
     );
     const topBrands = new Set(manifest.brands.slice(0, 25).map((brand) => brand.slug));
     const rows: Slim[] = [];
     for (let i = 0; i < manifest.slimChunks; i++) rows.push(...getSlimChunk(i));
 
     const candidates = rows
-        .filter((row) => topCategories.has(row.c) || topBrands.has(row.bs))
+        .filter((row) => topCategories.has(row.c) || rowCategorySlugs(row).some((slug) => topCategories.has(slug)) || topBrands.has(row.bs))
         .sort((a, b) => {
-            const scoreA = Number(topCategories.has(a.c)) + Number(topBrands.has(a.bs));
-            const scoreB = Number(topCategories.has(b.c)) + Number(topBrands.has(b.bs));
+            const scoreA = Number(topCategories.has(a.c) || rowCategorySlugs(a).some((slug) => topCategories.has(slug))) + Number(topBrands.has(a.bs));
+            const scoreB = Number(topCategories.has(b.c) || rowCategorySlugs(b).some((slug) => topCategories.has(slug))) + Number(topBrands.has(b.bs));
             return scoreB - scoreA || a.s.localeCompare(b.s);
         })
         .slice(0, FALLBACK_PRODUCT_LIMIT);
 
-    const productCounts = new Map<string, number>();
+    const directCategories = new Set<string>();
+    for (const row of candidates) for (const slug of rowCategorySlugs(row)) directCategories.add(slug);
+
+    const canonicalBrands = getCanonicalBrandMap();
+    const canonicalBrandSlugs = getCanonicalBrandSet();
     const brandCounts = new Map<string, { name: string; count: number }>();
     const brandCategories = new Map<string, Set<string>>();
-    const siteCategories = getCategories().filter((category) => category.kind === "site");
-    const siteCategoriesByProductSlug = new Map<string, string[]>();
-    for (const category of siteCategories) {
-        for (const productSlug of category.productCategorySlugs) {
-            const categories = siteCategoriesByProductSlug.get(productSlug) ?? [];
-            categories.push(category.slug);
-            siteCategoriesByProductSlug.set(productSlug, categories);
-        }
-    }
     for (const row of candidates) {
-        productCounts.set(row.c, (productCounts.get(row.c) ?? 0) + 1);
-        const brand = brandCounts.get(row.bs) ?? { name: row.b, count: 0 };
+        if (canonicalBrandSlugs.size && !canonicalBrandSlugs.has(row.bs)) continue;
+        const brand = brandCounts.get(row.bs) ?? { name: canonicalBrands.get(row.bs) || row.b, count: 0 };
         brand.count++;
         brandCounts.set(row.bs, brand);
-        for (const categorySlug of siteCategoriesByProductSlug.get(row.c) ?? []) {
+    }
+
+    const categories: Category[] = [];
+    const categoryCounts = new Map<string, number>();
+    const allCategories = getCategories();
+    const categoryOrder = new Map(allCategories.map((category, index) => [category.slug, index]));
+    for (const category of allCategories) {
+        const matched = matchedRowsForCategory(candidates, category, directCategories);
+        if (!matched.length) continue;
+        categories.push({ ...category, productCount: matched.length });
+        categoryCounts.set(category.slug, matched.length);
+        for (const row of matched) {
+            if (!brandCounts.has(row.bs)) continue;
             const slugs = brandCategories.get(row.bs) ?? new Set<string>();
-            slugs.add(categorySlug);
+            slugs.add(category.slug);
             brandCategories.set(row.bs, slugs);
         }
     }
-
-    const categories = siteCategories
-        .map((category) => {
-            const productCount = category.productCategorySlugs.reduce((total, slug) => total + (productCounts.get(slug) ?? 0), 0)
-                || productCounts.get(category.slug) || 0;
-            return { category, productCount };
-        })
-        .filter(({ productCount }) => productCount > 0)
-        .sort((a, b) => b.productCount - a.productCount || a.category.name.localeCompare(b.category.name))
-        .map(({ category }) => category);
+    categories.sort((a, b) =>
+        (categoryCounts.get(b.slug) ?? 0) - (categoryCounts.get(a.slug) ?? 0)
+        || (categoryOrder.get(a.slug) ?? 0) - (categoryOrder.get(b.slug) ?? 0)
+        || a.name.localeCompare(b.name),
+    );
 
     const brands: Brand[] = [...brandCounts]
         .map(([slug, brand]) => ({ slug, name: brand.name, productCount: brand.count, categories: [...(brandCategories.get(slug) ?? [])] }))
         .sort((a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name))
         .slice(0, FALLBACK_BRAND_LIMIT);
 
-    fallbackCache = { rows: candidates, categories, brands, products: new Set(candidates.map((row) => row.s)) };
+    fallbackCache = { rows: candidates, categories, brands, products: new Set(candidates.map((row) => row.s)), directCategories };
+    fallbackCacheVersion = version;
     return fallbackCache;
 }
 
@@ -266,11 +324,17 @@ function toSlim(value: Record<string, unknown>): Slim {
     const title = typeof value.displayTitle === "string" && value.displayTitle
         ? value.displayTitle
         : typeof value.shortDescription === "string" ? value.shortDescription : partNumber;
+    const apiCategories = Array.isArray(value.categories)
+        ? value.categories.map((item) => (
+            typeof item === "string" ? item : item && typeof item === "object" && "slug" in item ? String(item.slug ?? "") : ""
+        ))
+        : [];
     return {
         s: String(value.slug ?? "").trim(),
         pn: partNumber.trim(),
         t: title,
         c: String(value.categorySlug ?? value.category ?? "").trim(),
+        tc: categoryTags([...strings(value.tags), ...apiCategories]),
         b: manufacturer,
         bs: String(value.brandSlug ?? slugify(manufacturer)).trim(),
         ty: String(value.type ?? ""),
@@ -311,6 +375,10 @@ function toCategory(value: Record<string, unknown>): Category | null {
     const slug = String(value.slug ?? "").trim();
     if (!slug) return null;
     const productCategorySlugs = uniqueStrings(value.productCategorySlugs ?? value.categorySlugs);
+    const rawCount = value.productCount ?? value.partCount;
+    const productCount = typeof rawCount === "number" && Number.isFinite(rawCount)
+        ? rawCount
+        : typeof rawCount === "string" && rawCount.trim() && Number.isFinite(Number(rawCount)) ? Number(rawCount) : undefined;
     return {
         slug,
         name: String(value.name ?? slug),
@@ -322,17 +390,7 @@ function toCategory(value: Record<string, unknown>): Category | null {
         features: strings(value.features),
         industryIds: strings(value.industries),
         productCategorySlugs: productCategorySlugs.length ? productCategorySlugs : [slug],
-    };
-}
-
-function toBrand(value: Record<string, unknown>): Brand | null {
-    const slug = String(value.slug ?? "").trim();
-    if (!slug) return null;
-    return {
-        slug,
-        name: String(value.name ?? slug),
-        productCount: Number(value.productCount ?? 0),
-        categories: uniqueStrings(value.categories),
+        productCount,
     };
 }
 
@@ -424,6 +482,7 @@ function createListLoader<T extends { slug: string }>(
                     return entry;
                 }
             } catch (error) {
+                if (isDynamicServerUsage(error)) throw error;
                 console.error(`[catalog] External ${entity} fetch error: ${describeError(error)}`);
             } finally {
                 clearTimeout(timer);
@@ -436,9 +495,10 @@ function createListLoader<T extends { slug: string }>(
             return entry;
         })();
         state.refresh = pending;
-        void pending.then(() => {
+        const clear = () => {
             if (state.refresh === pending) state.refresh = undefined;
-        });
+        };
+        void pending.then(clear, clear);
         return pending;
     }
 
@@ -458,10 +518,48 @@ function createListLoader<T extends { slug: string }>(
 }
 
 const categoryList = createListLoader<Category>("categories", toCategory, () => fallback().categories);
-const brandList = createListLoader<Brand>("brands", toBrand, () => fallback().brands);
 
 export async function getCatalogCategories(): Promise<Category[]> {
-    return (await categoryList.get()).items;
+    const entry = await categoryList.get();
+    if (entry.source === "fallback") return entry.items;
+    const canonical = getCanonicalCategorySet();
+    const localCategories = getCategories();
+    const localBySlug = new Map(localCategories.map((category) => [category.slug, category]));
+    const apiBySlug = new Map(entry.items.map((category) => [category.slug, category]));
+    const slugs = canonical.size ? [...canonical] : [...apiBySlug.keys()];
+    const directCount = (slug: string) => apiBySlug.get(slug)?.productCount ?? 0;
+    const effectiveCount = (slug: string) => {
+        const own = directCount(slug);
+        if (own > 0) return own;
+        const local = localBySlug.get(slug);
+        const apiCategory = apiBySlug.get(slug);
+        const mapped = local?.productCategorySlugs.length
+            ? local.productCategorySlugs
+            : (apiCategory?.productCategorySlugs ?? []).filter((item) => item !== slug);
+        return mapped.reduce((total, mappedSlug) => total + (mappedSlug === slug ? 0 : directCount(mappedSlug)), 0);
+    };
+    const items = slugs
+        .map((slug) => {
+            const apiCategory = apiBySlug.get(slug);
+            const local = localBySlug.get(slug);
+            const base: Category = apiCategory ?? local ?? {
+                slug, name: slug, description: `${slug} spare parts and components available by written quotation.`,
+                group: "Component categories", kind: "product", icon: "settings", features: [], industryIds: [], productCategorySlugs: [slug],
+            };
+            return {
+                ...base,
+                name: local?.name || base.name,
+                description: local?.description || base.description,
+                group: local?.group || base.group,
+                icon: local?.icon || base.icon,
+                image: local?.image ?? base.image,
+                features: local?.features.length ? local.features : base.features,
+                productCategorySlugs: local?.productCategorySlugs.length ? local.productCategorySlugs : base.productCategorySlugs,
+                productCount: effectiveCount(slug),
+            };
+        })
+        .sort((a, b) => (b.productCount ?? 0) - (a.productCount ?? 0) || a.name.localeCompare(b.name));
+    return items.length ? items : fallback().categories;
 }
 
 export async function getCatalogCategory(slug: string): Promise<Category | null> {
@@ -469,7 +567,11 @@ export async function getCatalogCategory(slug: string): Promise<Category | null>
 }
 
 export async function getCatalogBrands(): Promise<Brand[]> {
-    return (await brandList.get()).items;
+    const canonical = getCanonicalBrands();
+    if (canonical.length) {
+        return canonical.map((brand) => ({ slug: brand.slug, name: brand.name, productCount: 0, categories: [] }));
+    }
+    return fallback().brands;
 }
 
 export async function getCatalogBrand(slug: string): Promise<Brand | null> {
@@ -479,10 +581,13 @@ export async function getCatalogBrand(slug: string): Promise<Brand | null> {
 function queryFallbackProducts({ q = "", category, brand, page = 1, pageSize = 24 }: CatalogQuery): CatalogResult {
     const local = fallback();
     const categoryData = category ? local.categories.find((item) => item.slug === category) : undefined;
-    const categorySlugs = categoryData?.productCategorySlugs.length ? categoryData.productCategorySlugs : category ? [category] : [];
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = local.rows.filter((row) => {
-        if (categorySlugs.length && !categorySlugs.includes(row.c)) return false;
+    const categoryRows = category
+        ? categoryData
+            ? matchedRowsForCategory(local.rows, categoryData, local.directCategories)
+            : local.rows.filter((row) => rowHasCategory(row, category))
+        : local.rows;
+    const matches = categoryRows.filter((row) => {
         if (brand && row.bs !== brand) return false;
         const haystack = `${row.pn} ${row.t} ${row.b} ${row.ty}`.toLowerCase();
         return tokens.every((token) => haystack.includes(token));
@@ -503,17 +608,32 @@ function productQueryPath(query: { page: number; limit: number; q?: string; cate
     return `/products?${search.toString()}`;
 }
 
+async function resolveApiCategorySlug(slug: string): Promise<string> {
+    const entry = await categoryList.get();
+    const directCount = new Map(entry.items.map((category) => [category.slug, category.productCount ?? 0]));
+    if ((directCount.get(slug) ?? 0) > 0) return slug;
+    const local = getCategories().find((category) => category.slug === slug);
+    const apiCategory = entry.items.find((category) => category.slug === slug);
+    const mapped = local?.productCategorySlugs.length
+        ? local.productCategorySlugs
+        : (apiCategory?.productCategorySlugs ?? []).filter((item) => item !== slug);
+    return mapped.find((item) => item !== slug && (directCount.get(item) ?? 0) > 0)
+        ?? mapped.find((item) => item !== slug)
+        ?? slug;
+}
+
 export async function getCatalogProducts({ q = "", category, brand, page = 1, pageSize = 24 }: CatalogQuery = {}): Promise<CatalogResult> {
     const safePage = Math.max(1, Math.floor(page));
     const safeLimit = Math.min(100, Math.max(1, Math.floor(pageSize)));
     const search = q.trim();
 
     if (apiConfig()) {
+        const apiCategory = category ? await resolveApiCategorySlug(category) : undefined;
         const result = await getJson<ApiPage<Record<string, unknown>>>(productQueryPath({
             page: safePage,
             limit: safeLimit,
             q: search || undefined,
-            category: category || undefined,
+            category: apiCategory || undefined,
             brand: brand || undefined,
         }));
         if (result && Array.isArray(result.data)) {

@@ -24,7 +24,8 @@ export default async function BrandPage({ params }: P) {
   const [initial, categories, brands] = await Promise.all([
     getCatalogProducts({ brand: b.slug }), getCatalogCategories(), getCatalogBrands(),
   ]);
-  const cats = categories.filter((c) => b.categories.includes(c.slug));
+  const brandCats = categories.filter((c) => b.categories.includes(c.slug));
+  const cats = brandCats.length ? brandCats : categories;
   return (
     <>
       <JsonLd data={[webPageLd(b.name, path, `${b.name} spare parts`, "CollectionPage"), itemListLd(`${b.name} listings`, initial.items.map((i) => ({ name: `${i.pn} ${i.t}`, path: `/products/${i.s}` })))]} />
@@ -36,7 +37,7 @@ export default async function BrandPage({ params }: P) {
         {cats.length > 0 && (<><h3>{b.name} categories</h3><ul>{cats.map((c) => <li key={c.slug}><Link className="text-blue underline" href={`/categories/${c.slug}`}>{c.name}</Link>: {c.description}</li>)}</ul></>)}
       </div>
       <section className="bg-mist py-12" aria-labelledby="bl"><div className="container-x"><h2 id="bl" className="mb-6 text-2xl font-bold">{b.name} part listings</h2>
-        <ProductBrowser lockBrand={b.slug} categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} brands={[]} initial={initial} initialState={{ q: "", category: "", brand: b.slug, page: 1 }} /></div></section>
+        <ProductBrowser key={b.slug} lockBrand={b.slug} categories={cats.map((c) => ({ slug: c.slug, name: c.name }))} brands={[]} initial={initial} initialState={{ q: "", category: "", brand: b.slug, page: 1 }} /></div></section>
       <CtaBand />
       <Faqs faqs={brandFaqs(b.name)} />
     </>
