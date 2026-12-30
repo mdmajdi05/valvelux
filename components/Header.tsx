@@ -6,7 +6,7 @@ import {
   ChevronDown, ChevronRight, Clock3, Cpu, Droplets, Fan, FileText, Flame, Globe2, Layers,
   Mail, Menu, Package, Phone, Plane, SearchCheck, Settings, ShieldCheck, Wrench, X, Zap,
 } from "lucide-react";
-import { NAV, SITE } from "@/lib/site";
+import { EMAIL_URL, NAV, SITE } from "@/lib/site";
 import { MEGA_TABS, type MegaIconKey } from "@/lib/navigation";
 import QuoteButton from "@/components/QuoteButton";
 import Image from 'next/image';
@@ -66,7 +66,7 @@ export default function Header() {
           <p>Aircraft, turbine and engine spare parts · quotation only</p>
           <p className="flex gap-5">
             <a href={SITE.phoneHref} className="flex items-center gap-1.5 text-white! hover:underline"><Phone size={13} aria-hidden />{SITE.phone}</a>
-            <a href={`mailto:${SITE.email}`} className="flex items-center gap-1.5 text-white! hover:underline"><Mail size={13} aria-hidden />{SITE.email}</a>
+            <a href={EMAIL_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-white! hover:underline"><Mail size={13} aria-hidden />{SITE.email}</a>
           </p>
         </div>
       </div>

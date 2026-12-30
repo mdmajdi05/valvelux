@@ -1,4 +1,5 @@
 import { contactSchema, quoteSchema } from "@/lib/schemas";
+import { SITE } from "@/lib/site";
 
 export function submitContact(mode: "quote" | "contact", values: unknown) {
   const parsed = (mode === "quote" ? quoteSchema : contactSchema).safeParse(values);
@@ -10,7 +11,7 @@ export function submitContact(mode: "quote" | "contact", values: unknown) {
   const params = new URLSearchParams({
     view: "cm",
     fs: "1",
-    to: "sales@valvelux.com",
+    to: SITE.email,
     su: `[${mode}] ${data.partNumber || data.company} - ${data.name}`,
     body: Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n"),
   });

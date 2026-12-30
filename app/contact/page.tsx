@@ -3,7 +3,7 @@ import { buildMetadata, contactLd } from "@/lib/seo";
 import { CONTACT_FAQS } from "@/lib/faqs";
 import { Faqs, JsonLd, PageHeader } from "@/components/ui";
 import InquiryForm from "@/components/InquiryForm";
-import { SITE, addressLine } from "@/lib/site";
+import { EMAIL_URL, SITE, addressLine } from "@/lib/site";
 export const metadata = buildMetadata({ title: "Contact the Valvelux Sales Team | Houston, Texas, USA", description: "Contact the Valvelux sales team in Houston, Texas by phone, email or form for aircraft and turbine spare part quotations, bulk lists and urgent requirements.", path: "/contact" });
 
 export default function Contact() {
@@ -26,7 +26,7 @@ export default function Contact() {
             <div className="space-y-4 p-5 text-sm leading-6">
               <p className="flex gap-3 text-slate"><MapPin size={18} className="mt-0.5 shrink-0 text-blue" aria-hidden />{addressLine}</p>
               <a href={SITE.phoneHref} className="flex items-center gap-3 font-semibold text-blue underline"><Phone size={18} className="shrink-0" aria-hidden />{SITE.phone}</a>
-              <a href={`mailto:${SITE.email}`} className="flex items-center gap-3 break-all font-semibold text-blue underline"><Mail size={18} className="shrink-0" aria-hidden />{SITE.email}</a>
+              <a href={EMAIL_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 break-all font-semibold text-blue underline"><Mail size={18} className="shrink-0" aria-hidden />{SITE.email}</a>
             </div>
           </section>
           <section className="rounded-lg border border-line bg-white p-5 shadow-sm">
@@ -36,7 +36,7 @@ export default function Contact() {
               {["Part number exactly as printed", "Engine, turbine or aircraft model", "Quantity and required condition", "Required documents and need-by date", "Delivery country"].map((item) => <li key={item} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-blue" aria-hidden />{item}</li>)}
             </ul>
             <p className="mt-4 border-t border-line pt-4 text-sm leading-6 text-ink-soft">For a bulk list, a spreadsheet with one row per part is helpful. For AOG requirements, send the critical part number and mark it clearly.</p>
-            <a href={`mailto:${SITE.email}`} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue hover:underline">Email the sales team <ArrowRight size={16} aria-hidden /></a>
+            <a href={EMAIL_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue hover:underline">Email the sales team <ArrowRight size={16} aria-hidden /></a>
           </section>
         </aside>
       </div>

@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Mail, MessageCircle, Phone, Send, X } from "lucide-react";
 import { openQuote, toggleChat, type RootState } from "@/store";
-import { SITE } from "@/lib/site";
+import { EMAIL_URL, SITE } from "@/lib/site";
 
 /* ---- Edit these ---- */
 const CONTACT = {
@@ -21,7 +21,7 @@ type Msg = { from: "bot" | "me"; text: string; links?: LinkItem[]; quote?: boole
 type Faq = { q: string; a: string; links?: LinkItem[]; quote?: boolean };
 
 const CONTACT_LINKS: LinkItem[] = [
-  { label: `Email ${CONTACT.email}`, href: `mailto:${CONTACT.email}` },
+  { label: `Email ${CONTACT.email}`, href: EMAIL_URL },
   { label: `Call ${CONTACT.phone}`, href: `tel:${CONTACT.phoneRaw}` },
   { label: "Chat on WhatsApp", href: WA_URL },
 ];
@@ -167,7 +167,7 @@ export default function ChatWidget() {
           </header>
           <ul className="divide-y divide-line text-sm">
             <li>
-              <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 px-3 py-3 hover:bg-mist">
+              <a href={EMAIL_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 py-3 hover:bg-mist">
                 <Mail size={18} className="text-blue" aria-hidden />
                 <span><span className="block text-xs text-ink-soft">Email</span><span className="font-semibold text-ink">{CONTACT.email}</span></span>
               </a>

@@ -4,6 +4,8 @@ export const slugify = (s: string) =>
 
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
+export const BRAND_PAGE_SIZE = 60;
+
 export function fit(text: string, max: number): string {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;

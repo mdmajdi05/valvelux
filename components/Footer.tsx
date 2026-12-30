@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SITE, addressLine } from "@/lib/site";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { EMAIL_URL, SITE, addressLine } from "@/lib/site";
 import { getCatalogBrands, getCatalogCategories } from "@/lib/catalog";
 import Image from "next/image";
 
@@ -25,7 +26,11 @@ export default async function Footer() {
             />
           </Link>
           <p className="mt-3 text-sm leading-6 text-white/80">Aircraft, gas turbine and engine spare parts, quoted to the part number for operators, MRO teams and industrial buyers.</p>
-          <address className="mt-4 text-sm not-italic leading-6 text-white/80">{addressLine}<br /><a className={link} href={SITE.phoneHref}>{SITE.phone}</a><br /><a className={link} href={`mailto:${SITE.email}`}>{SITE.email}</a></address>
+          <address className="mt-4 space-y-2 text-sm not-italic leading-6 text-white/80">
+            <p className="flex items-start gap-2"><MapPin size={16} className="mt-1 shrink-0 text-amber" aria-hidden />{addressLine}</p>
+            <a className={`${link} flex items-center gap-2`} href={SITE.phoneHref}><Phone size={15} className="shrink-0 text-amber" aria-hidden />{SITE.phone}</a>
+            <a className={`${link} flex items-center gap-2`} href={EMAIL_URL} target="_blank" rel="noopener noreferrer"><Mail size={15} className="shrink-0 text-amber" aria-hidden />{SITE.email}</a>
+          </address>
         </div>
         <div><h2 className="text-sm font-bold !text-white">Categories</h2><ul className={col}>{cats.map((c) => <li key={c.slug}><Link className={link} href={`/categories/${c.slug}`}>{c.name}</Link></li>)}<li><Link className={accent} href="/categories">All categories</Link></li></ul></div>
         <div><h2 className="text-sm font-bold !text-white">Brands</h2><ul className={col}>{brands.map((b) => <li key={b.slug}><Link className={link} href={`/brands/${b.slug}`}>{b.name}</Link></li>)}<li><Link className={accent} href="/brands">All brands</Link></li></ul></div>

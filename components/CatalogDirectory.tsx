@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { CategoryCard } from "@/components/ui";
 import type { Category } from "@/lib/data";
+import { BRAND_PAGE_SIZE } from "@/lib/utils";
 
 function matchesQuery(value: string, query: string) {
   return value.toLowerCase().includes(query);
@@ -75,13 +76,41 @@ export function CategoryDirectory({ categories }: { categories: Category[] }) {
   );
 }
 
-export function BrandDirectory({ brands }: { brands: { slug: string; name: string }[] }) {
+export function BrandDirectory({ brands, initialPage = 1 }: { brands: { slug: string; name: string }[]; initialPage?: number }) {
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(Math.max(1, Math.floor(initialPage)));
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
   const filtered = useMemo(
     () => brands.filter((brand) => !deferredQuery || matchesQuery(`${brand.name} ${brand.slug}`, deferredQuery)),
     [brands, deferredQuery],
   );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / BRAND_PAGE_SIZE));
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const start = (currentPage - 1) * BRAND_PAGE_SIZE;
+  const visible = filtered.slice(start, start + BRAND_PAGE_SIZE);
+  const end = Math.min(start + BRAND_PAGE_SIZE, filtered.length);
+
+  const syncPageUrl = (next: number) => {
+    const url = new URL(window.location.href);
+    if (next > 1) url.searchParams.set("page", String(next));
+    else url.searchParams.delete("page");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  };
+
+  const goToPage = (next: number) => {
+    const target = Math.min(Math.max(next, 1), totalPages);
+    setPage(target);
+    syncPageUrl(target);
+    window.scrollTo({ top: 0 });
+  };
+
+  const updateQuery = (value: string) => {
+    setQuery(value);
+    if (page !== 1) {
+      setPage(1);
+      syncPageUrl(1);
+    }
+  };
 
   return (
     <div className="container-x py-12">
@@ -89,17 +118,19 @@ export function BrandDirectory({ brands }: { brands: { slug: string; name: strin
         <label htmlFor="brand-filter" className="label">Filter brands</label>
         <div className="relative">
           <Search size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden />
-          <input id="brand-filter" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search brand or manufacturer" className="field pr-10" />
+          <input id="brand-filter" type="search" value={query} onChange={(event) => updateQuery(event.target.value)} placeholder="Search brand or manufacturer" className="field pr-10" />
         </div>
         {query && (
-          <button type="button" className="btn btn-ghost mt-3" onClick={() => setQuery("")}>
+          <button type="button" className="btn btn-ghost mt-3" onClick={() => updateQuery("")}>
             <X size={15} aria-hidden /> Clear
           </button>
         )}
       </form>
 
       <p className="mb-5 text-sm text-ink-soft" aria-live="polite">
-        Showing {filtered.length} of {brands.length} brands
+        {filtered.length === 0
+          ? `Showing 0 of 0 brands${deferredQuery ? ` matching your search (${brands.length} total)` : ""}`
+          : `Showing ${start + 1}–${end} of ${filtered.length} brands${deferredQuery ? ` matching your search (${brands.length} total)` : ""}`}
       </p>
 
       {filtered.length === 0 ? (
@@ -108,17 +139,26 @@ export function BrandDirectory({ brands }: { brands: { slug: string; name: strin
           <p className="mt-2 text-sm leading-6">Try a different brand or manufacturer name.</p>
         </div>
       ) : (
-        <ul className="grid gap-px sm:grid-cols-2 lg:grid-cols-4">
-          <li className="sr-only">Brand list</li>
-          {filtered.map((brand) => (
-            <li key={brand.slug}>
-              <Link href={`/brands/${brand.slug}`} className="plate block h-full p-5 hover:bg-mist">
-                <span className="text-lg font-bold">{brand.name}</span>
-                <span className="mt-2 block text-sm text-blue">Browse parts</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <li className="sr-only">Brand list</li>
+            {visible.map((brand) => (
+              <li key={brand.slug}>
+                <Link href={`/brands/${brand.slug}`} className="plate block h-full p-4 hover:bg-mist">
+                  <span className="block text-base font-semibold">{brand.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {totalPages > 1 && (
+            <nav aria-label="Brand pages" className="mt-8 flex items-center justify-between gap-3">
+              <button type="button" className="btn btn-ghost" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>Previous</button>
+              <span className="text-sm text-ink-soft">Page {currentPage} of {totalPages}</span>
+              <button type="button" className="btn btn-ghost" disabled={currentPage >= totalPages} onClick={() => goToPage(currentPage + 1)}>Next</button>
+            </nav>
+          )}
+        </>
       )}
     </div>
   );

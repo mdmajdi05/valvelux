@@ -11,6 +11,7 @@ export const SITE = {
 
 export const abs = (path = "/") => (path === "/" ? SITE.url : `${SITE.url}${path.startsWith("/") ? path : `/${path}`}`);
 export const addressLine = `${SITE.address.street}, ${SITE.address.city}, ${SITE.address.region} ${SITE.address.postal}, ${SITE.address.countryName}`;
+export const EMAIL_URL = `https://mail.google.com/mail/u/0/?view=cm&fs=1&to=${SITE.email}&su=RFQ:+Spare+part+enquiry&body=Hello+Valvelux+Sales+Team`;
 
 export const NAV = [
   { href: "/", label: "Home" },

@@ -81,7 +81,7 @@ export default function ProductBrowser({ categories, brands, lockCategory, lockB
             </div>
           )
         ) : (
-          <ul className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${isFetching ? "opacity-60" : ""}`}>{items.map((p) => <li key={p.s}><ProductCardClient p={p} /></li>)}</ul>
+          <ul className={`grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${isFetching ? "opacity-60" : ""}`}>{items.map((p) => <li key={p.s} className="h-full"><ProductCardClient p={p} /></li>)}</ul>
         )}
       </div>
 

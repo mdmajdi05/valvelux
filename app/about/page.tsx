@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, FileCheck2, MapPin, PackageCheck, Phone, SearchCheck } from "lucide-react";
+import { ArrowRight, ClipboardCheck, FileCheck2, Mail, MapPin, PackageCheck, Phone, SearchCheck } from "lucide-react";
 import { buildMetadata, webPageLd } from "@/lib/seo";
 import { ABOUT_FAQS } from "@/lib/faqs";
 import { CtaBand, Faqs, JsonLd, PageHeader } from "@/components/ui";
-import { SITE, addressLine } from "@/lib/site";
+import { EMAIL_URL, SITE, addressLine } from "@/lib/site";
 export const metadata = buildMetadata({ title: "About Valvelux | Aviation & Turbine Parts Supplier", description: "Valvelux is a Houston, Texas supplier of aircraft, gas turbine and engine spare parts, working by written quotation for operators, MRO teams and plants.", path: "/about" });
 
 export default function About() {
@@ -34,7 +34,7 @@ export default function About() {
           <aside className="space-y-5 lg:sticky lg:top-28">
             <section className="overflow-hidden rounded-lg border border-line bg-white shadow-sm">
               <div className="bg-navy-900 p-5 text-white"><MapPin size={22} className="text-amber" aria-hidden /><h2 className="mt-3 text-xl font-bold text-white!">Houston sales office</h2><p className="mt-1 text-sm text-white/75">Contact our team about a part or quotation.</p></div>
-              <div className="space-y-4 p-5 text-sm leading-6"><address className="not-italic text-slate">{addressLine}</address><a className="flex items-center gap-2 font-semibold text-blue underline" href={SITE.phoneHref}><Phone size={16} aria-hidden />{SITE.phone}</a><a className="block break-all font-semibold text-blue underline" href={`mailto:${SITE.email}`}>{SITE.email}</a><Link href="/contact" className="btn btn-primary mt-2 w-full">Contact sales <ArrowRight size={16} aria-hidden /></Link></div>
+              <div className="space-y-4 p-5 text-sm leading-6"><address className="flex items-start gap-2 not-italic text-slate"><MapPin size={16} className="mt-0.5 shrink-0 text-blue" aria-hidden />{addressLine}</address><a className="flex items-center gap-2 font-semibold text-blue underline" href={SITE.phoneHref}><Phone size={16} aria-hidden />{SITE.phone}</a><a className="flex items-center gap-2 break-all font-semibold text-blue underline" href={EMAIL_URL} target="_blank" rel="noopener noreferrer"><Mail size={16} className="shrink-0" aria-hidden />{SITE.email}</a><Link href="/contact" className="btn btn-primary mt-2 w-full">Contact sales <ArrowRight size={16} aria-hidden /></Link></div>
             </section>
             <p className="rounded-lg border-l-4 border-amber bg-mist p-4 text-sm leading-6 text-slate"><span className="font-bold text-ink">International requirements:</span> Include the destination country and preferred incoterm so freight and export paperwork can be addressed.</p>
             <p className="text-xs leading-5 text-ink-soft">Company certifications, founding date and distribution relationships are not stated until verified.</p>

@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import nodemailer from "nodemailer";
+import { SITE } from "@/lib/site";
 
 /** Sends via SMTP when configured; otherwise persists to data/submissions/*.jsonl so no enquiry is ever lost. */
 export async function deliver(kind: "quote" | "contact", subject: string, fields: Record<string, string>) {
   const text = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n");
-  const to = process.env.SALES_EMAIL || "sales@valvelux.com";
+  const to = process.env.SALES_EMAIL || SITE.email;
   if (process.env.SMTP_HOST) {
     const t = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587), secure: Number(process.env.SMTP_PORT) === 465, auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined });
     await t.sendMail({ from: process.env.MAIL_FROM || to, to, replyTo: fields.email, subject, text });
