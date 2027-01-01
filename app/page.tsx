@@ -38,19 +38,19 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={webPageLd(`${SITE.name} aircraft and turbine spare parts`, "/", DESC)} />
-      <section className="home-hero relative isolate overflow-hidden bg-[#e7eaed] text-ink">
-        <Image src="/images/turbine-spare.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover opacity-60" />
-        <div className="home-hero__scrim absolute inset-0 -z-10" aria-hidden="true" />
+      <section className="home-hero relative isolate overflow-hidden text-ink">
+        <Image src="/images/turbine-spare.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(22_33_46/0.9)_0%,rgb(22_33_46/0.7)_28%,rgb(22_33_46/0.35)_45%,rgb(22_33_46/0)_55%)]" aria-hidden="true" />
         <div className="container-x relative grid min-h-[30rem] items-center gap-8 py-12 lg:min-h-[34rem] lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-14">
-          <div className="max-w-2xl">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/75 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink-soft backdrop-blur-sm">
+          <div className="max-w-2xl [text-shadow:0_1px_4px_rgb(0_0_0/0.65)]">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-ink/70 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-amber" aria-hidden="true" /> Aircraft · Turbine · Industrial
             </p>
-            <h1 className="max-w-2xl text-3xl font-bold leading-[1.1] text-ink! md:text-5xl">Aircraft &amp; turbine spares.<br /><span className="text-amber-600">Right part. Right paperwork.</span></h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-ink-soft">{SITE.name} supports operators, MRO teams and plant engineers with aircraft and turbine spares, carefully identified and quoted with the paperwork that matters.</p>
-            <div className="mt-6 flex flex-wrap gap-3"><QuoteButton /><Link href="/categories" className="btn btn-ghost">Browse categories</Link></div>
-            <dl className="mt-8 grid max-w-md grid-cols-3 border-t border-ink/15 pt-4">
-              {[[cats.length, "categories"], [brands.length, "brands"], [inds.length, "industries"]].map(([n, l]) => (<div key={l as string}><dt className="text-xs text-ink-soft">{l}</dt><dd className="mono mt-1 text-2xl font-bold text-ink">{n}</dd></div>))}
+            <h1 className="max-w-2xl text-3xl font-bold leading-[1.1] text-white! md:text-5xl">Aircraft &amp; turbine spares.<br /><span className="text-amber-400">Right part. Right paperwork.</span></h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-white/90">{SITE.name} supports operators, MRO teams and plant engineers with aircraft and turbine spares, carefully identified and quoted with the paperwork that matters.</p>
+            <div className="mt-6 flex flex-wrap gap-3"><QuoteButton /><Link href="/categories" className="btn btn-ghost [text-shadow:none]">Browse categories</Link></div>
+            <dl className="mt-8 grid max-w-md grid-cols-3 border-t border-white/35 pt-4">
+              {[[cats.length, "categories"], [brands.length, "brands"], [inds.length, "industries"]].map(([n, l]) => (<div key={l as string}><dt className="text-xs text-white/85">{l}</dt><dd className="mono mt-1 text-2xl font-bold text-white">{n}</dd></div>))}
             </dl>
           </div>
           <div className="w-full max-w-lg justify-self-end rounded-xl border border-line bg-white/95 p-5 shadow-2xl shadow-ink/10 backdrop-blur-md sm:p-6">
