@@ -32,7 +32,7 @@ export default async function NotFound() {
           categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
           brands={brands.map((b) => ({ slug: b.slug, name: b.name }))}
           initial={initial}
-          initialState={{ q: "", category: "", brand: "", page: 1 }}
+          initialState={{ q: "", categories: [], brands: [], page: 1 }}
         />
       </section>
     </>

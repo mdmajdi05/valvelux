@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Activity, Cog, Cpu, Droplets, Factory, Fan, Flame, Gauge, Package, Plane, Settings, Ship, Shield, SlidersHorizontal, Wrench, Zap, CircleDot, Plug, type LucideIcon } from "lucide-react";
+import { Anchor, ArrowRight, ChevronDown, ChevronRight, Activity, Cog, Cpu, Droplets, Factory, Flame, Gauge, Package, Plane, RadioTower, Send, Settings, Ship, Shield, SlidersHorizontal, Wrench, Zap, CircleDot, type LucideIcon } from "lucide-react";
 import QuoteButton from "@/components/QuoteButton";
+import { productAppearance } from "@/lib/productIcon";
 import { abs } from "@/lib/site";
 import { breadcrumbLd, faqLd } from "@/lib/seo";
 import type { Faq } from "@/lib/faqs";
-import type { Category, Slim } from "@/lib/data";
+import type { Category, Industry, Slim } from "@/lib/data";
 
 export const JsonLd = ({ data }: { data: object | object[] }) => (
   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
@@ -63,17 +64,13 @@ export function Faqs({ faqs, title = "Frequently asked questions" }: { faqs: Faq
   );
 }
 
-export const ICONS: Record<string, LucideIcon> = { plane: Plane, settings: Settings, zap: Zap, tool: Wrench, wrench: Wrench, gauge: Gauge, cog: Cog, sliders: SlidersHorizontal, cpu: Cpu, package: Package, shield: Shield, flame: Flame, ship: Ship, factory: Factory, activity: Activity };
+export const ICONS: Record<string, LucideIcon> = { plane: Plane, settings: Settings, zap: Zap, tool: Wrench, wrench: Wrench, gauge: Gauge, cog: Cog, sliders: SlidersHorizontal, cpu: Cpu, package: Package, shield: Shield, flame: Flame, ship: Ship, factory: Factory, activity: Activity, anchor: Anchor, "tower-control": RadioTower, send: Send };
 export const Icon = ({ name, ...p }: { name: string; size?: number; className?: string }) => { const C = ICONS[name] ?? Settings; return <C aria-hidden {...p} />; };
 
-const PRODUCT_ICONS: [RegExp, LucideIcon][] = [
-  [/blade|bucket|rotor|fan|impeller/i, Fan], [/valve|actuator|solenoid/i, SlidersHorizontal], [/sensor|probe|gauge|instrument|monitor|transmitter/i, Gauge],
-  [/module|card|control|plc|board/i, Cpu], [/pump|compressor|bearing|gear/i, Cog], [/nozzle|fuel|burner|combust|liner/i, Flame], [/oil|lube|filter/i, Droplets],
-  [/connector|harness|wire|cable|motor|electrical/i, Plug], [/seal|gasket|fastener|bolt|ring/i, CircleDot], [/turbine|engine|assembly/i, Zap],
-];
-export function ProductIcon({ text, size = 28 }: { text: string; size?: number }) {
-  const I = PRODUCT_ICONS.find(([re]) => re.test(text))?.[1] ?? Wrench;
-  return <I size={size} aria-hidden />;
+export const productText = (p: Pick<Slim, "t" | "ty" | "c" | "tc">) => `${p.t} ${p.ty} ${p.c} ${(p.tc ?? []).join(" ")}`;
+export function ProductIcon({ text, size = 28, className }: { text: string; size?: number; className?: string }) {
+  const { icon: Icon } = productAppearance(text);
+  return <Icon size={size} aria-hidden className={className} />;
 }
 
 function hash(s: string) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; }
@@ -99,6 +96,7 @@ export function CategoryArt({ slug, name, icon = "settings" }: { slug: string; n
   return (
     <div role="img" aria-label={`${name} category illustration`} className="category-art relative grid h-full w-full place-items-center overflow-hidden" style={{ background: `radial-gradient(ellipse at 75% 20%, ${b} 0%, transparent 52%), linear-gradient(135deg, ${a}, #0B1D32)` }}>
       <span className="category-art__grid absolute inset-0" aria-hidden="true" />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" aria-hidden="true" />
       <span className="absolute -right-10 -top-20 h-56 w-56 rounded-full border border-white/10" aria-hidden="true" />
       <span className="absolute -right-2 -top-12 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
       <span className="absolute bottom-5 left-5 h-2 w-2 rounded-full" style={{ backgroundColor: accent, boxShadow: `0 0 18px ${accent}` }} aria-hidden="true" />
@@ -113,35 +111,121 @@ export function CategoryArt({ slug, name, icon = "settings" }: { slug: string; n
 
 export function CategoryCard({ c }: { c: Category }) {
   return (
-    <Link href={`/categories/${c.slug}`} className="group flex h-full min-h-96 flex-col border border-line bg-white transition-shadow hover:shadow-lg hover:shadow-navy-900/10">
-      <div className="aspect-video shrink-0 overflow-hidden bg-navy"><CategoryArt slug={c.slug} name={c.name} icon={c.icon} /></div>
+    <Link href={`/categories/${c.slug}`} className="group relative flex h-full min-h-[22rem] flex-col overflow-hidden rounded-lg border border-line bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue/40 hover:shadow-xl hover:shadow-navy-900/10">
+      <div className="relative aspect-video shrink-0 overflow-hidden bg-navy">
+        <CategoryArt slug={c.slug} name={c.name} icon={c.icon} />
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-sm">
+          <Icon name={c.icon} size={12} className="text-white" />{c.group}
+        </span>
+      </div>
       <div className="flex flex-1 flex-col p-5">
-        <p className="flex items-center gap-2 text-xs font-medium text-ink-soft"><Icon name={c.icon} size={14} className="text-blue" />{c.group}</p>
-        <h3 className="mt-2 line-clamp-2 min-h-14 text-lg font-bold group-hover:text-blue">{c.name}</h3>
+        <h3 className="line-clamp-2 min-h-14 text-lg font-bold leading-7 group-hover:text-blue">{c.name}</h3>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-ink-soft">{c.description}</p>
-        <span className="mt-auto flex items-center justify-between border-t border-line pt-4 text-sm font-semibold text-blue"><span>Explore category</span><ChevronRight size={16} aria-hidden /></span>
+        <span className="mt-auto pt-4">
+          <span className="flex items-center justify-between border-t border-line pt-4 text-sm font-semibold text-blue">
+            Explore category
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-mist transition duration-200 group-hover:bg-blue group-hover:text-white">
+              <ChevronRight size={15} aria-hidden />
+            </span>
+          </span>
+        </span>
       </div>
     </Link>
   );
 }
 
-export function ProductCard({ p }: { p: Slim }) {
+const brandInitials = (name: string) =>
+  name.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase() ?? "").join("") || "V";
+
+export function BrandMarquee({ brands }: { brands: { slug: string; name: string }[] }) {
+  if (!brands.length) return null;
+  const row = (duplicate: boolean) => (
+    <ul className="flex shrink-0 items-stretch gap-4 pr-4" aria-hidden={duplicate || undefined}>
+      {brands.map((b) => (
+        <li key={`${duplicate ? "dup" : "main"}-${b.slug}`} className="w-56 shrink-0">
+          <Link href={`/brands/${b.slug}`} className="group/brand flex h-full items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue/40 hover:shadow-md">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-mist font-mono text-xs font-bold text-blue ring-1 ring-inset ring-line" aria-hidden>{brandInitials(b.name)}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-ink group-hover/brand:text-blue">{b.name}</span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">Browse parts</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <article className="plate flex h-full flex-col p-4">
-      <div className="flex items-start gap-3">
-        <div className="grid h-12 w-12 shrink-0 place-items-center bg-mist text-blue"><ProductIcon text={`${p.t} ${p.ty}`} /></div>
+    <div className="brand-marquee relative overflow-hidden py-3 [mask-image:linear-gradient(90deg,transparent,black_3rem,black_calc(100%-3rem),transparent)]">
+      <div className="brand-track flex w-max">
+        {row(false)}
+        {row(true)}
+      </div>
+    </div>
+  );
+}
+
+export function IndustryCard({ i }: { i: Industry }) {
+  return (
+    <Link href={`/industries/${i.slug}`} className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue/40 hover:shadow-xl hover:shadow-navy-900/10">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-navy-900 transition-colors duration-200 group-hover:bg-amber" />
+      <div className="flex items-start justify-between gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-mist text-blue ring-1 ring-inset ring-line transition-transform duration-200 group-hover:scale-105">
+          <Icon name={i.icon} size={22} />
+        </span>
+        <ArrowRight size={16} className="mt-1 text-ink-soft transition group-hover:translate-x-0.5 group-hover:text-blue" aria-hidden />
+      </div>
+      <h3 className="mt-4 text-lg font-bold leading-6">{i.name}</h3>
+      <p className="mt-2 text-sm leading-6 text-ink-soft">{i.description}</p>
+      {i.keyParts.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          {i.keyParts.slice(0, 3).map((part) => (
+            <li key={part} className="rounded-full border border-line bg-mist px-2.5 py-1 text-[11px] font-semibold text-slate">{part}</li>
+          ))}
+        </ul>
+      )}
+      <span className="mt-auto pt-4">
+        <span className="flex items-center gap-1 border-t border-line pt-4 text-sm font-semibold text-blue">
+          Explore industry <ArrowRight size={14} className="transition group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export function ProductCard({ p }: { p: Slim }) {
+  const { icon: PartIcon, ink, soft } = productAppearance(productText(p));
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-blue/40 hover:shadow-xl hover:shadow-navy-900/10">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: ink }} />
+      <div className="flex items-start gap-3 border-b border-line/80 px-4 pb-3.5 pt-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md ring-1 ring-inset ring-black/5 transition-transform duration-200 group-hover:scale-105" style={{ color: ink, backgroundColor: soft }}>
+          <PartIcon size={22} aria-hidden />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="mono truncate text-sm font-bold text-ink" title={p.pn}>{p.pn}</p>
-          <h3 className="mt-1 min-h-10 text-sm leading-5"><Link href={`/products/${p.s}`} className="line-clamp-2 hover:text-blue hover:underline">{p.t}</Link></h3>
+          <p className="mono truncate text-[13px] font-bold leading-5 text-ink" title={p.pn}>{p.pn}</p>
+          {p.ty && <p className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-soft" title={p.ty}>{p.ty}</p>}
         </div>
       </div>
-      <dl className="mt-3 grid min-h-9 grid-cols-2 gap-x-3 gap-y-1 text-xs">
-        <dt className="text-ink-soft">Brand</dt><dd className="truncate font-medium">{p.b}</dd>
-        {p.cd && <><dt className="text-ink-soft">Condition</dt><dd className="truncate font-medium">{p.cd}</dd></>}
-      </dl>
-      <div className="mt-auto flex gap-2 pt-4">
-        <Link href={`/products/${p.s}`} className="btn btn-ghost flex-1 px-3! py-2! text-sm">Details</Link>
-        <QuoteButton className="btn btn-primary flex-1 px-3! py-2! text-sm" label="Quote" ctx={{ product: p.t, partNumber: p.pn, manufacturer: p.b, url: abs(`/products/${p.s}`) }} />
+      <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
+        <h3 className="min-h-10 text-sm font-semibold leading-5">
+          <Link href={`/products/${p.s}`} className="line-clamp-2 decoration-2 underline-offset-2 group-hover:text-blue group-hover:underline">{p.t}</Link>
+        </h3>
+        <dl className="mt-3 grid grid-cols-2 gap-2">
+          <div className="min-w-0 rounded-md bg-mist px-2.5 py-2">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-soft">Brand</dt>
+            <dd className="mt-0.5 truncate text-xs font-semibold text-ink" title={p.b}>{p.b}</dd>
+          </div>
+          {p.cd && (
+            <div className="min-w-0 rounded-md bg-mist px-2.5 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-soft">Condition</dt>
+              <dd className="mt-0.5 truncate text-xs font-semibold text-ink" title={p.cd}>{p.cd}</dd>
+            </div>
+          )}
+        </dl>
+        <div className="mt-auto flex gap-2 pt-4">
+          <Link href={`/products/${p.s}`} className="btn btn-ghost flex-1 px-3! py-2! text-sm">Details</Link>
+          <QuoteButton className="btn btn-primary flex-1 px-3! py-2! text-sm" label="Quote" ctx={{ product: p.t, partNumber: p.pn, manufacturer: p.b, url: abs(`/products/${p.s}`) }} />
+        </div>
       </div>
     </article>
   );

@@ -7,7 +7,7 @@ import { buildMetadata, webPageLd } from "@/lib/seo";
 import { HOME_FAQS } from "@/lib/faqs";
 import { getIndustries } from "@/lib/data";
 import { getCatalogBrands, getCatalogCategories, getCatalogProductByPartNumber, getCatalogProducts } from "@/lib/catalog";
-import { CategoryCard, CtaBand, Faqs, Icon, JsonLd, ProductCard } from "@/components/ui";
+import { BrandMarquee, CategoryCard, CtaBand, Faqs, IndustryCard, JsonLd, ProductCard } from "@/components/ui";
 import QuoteButton from "@/components/QuoteButton";
 import { SITE } from "@/lib/site";
 
@@ -22,10 +22,21 @@ const STEPS = [
   ["Order and dispatch", "After you accept, the part is packed with the agreed paperwork and shipped to your delivery address with export documents where needed."],
 ];
 
+const FEATURED_BRAND_SLUGS = [
+  "general-electric", "siemens-energy", "rolls-royce", "pratt-and-whitney", "honeywell",
+  "alstom", "kawasaki", "mitsubishi", "woodward", "bently-nevada", "parker", "eaton",
+  "safran-group", "cfm-international-inc",
+];
+
 export default async function Home() {
   const [cats, brands, inds, featured] = await Promise.all([
     getCatalogCategories(), getCatalogBrands(), Promise.resolve(getIndustries()), getCatalogProducts({ pageSize: 8 }),
   ]);
+  const marqueeBrands = [
+    ...FEATURED_BRAND_SLUGS.map((slug) => brands.find((brand) => brand.slug === slug)).filter((brand): brand is (typeof brands)[number] => Boolean(brand)),
+    ...brands.filter((brand) => !FEATURED_BRAND_SLUGS.includes(brand.slug)),
+  ].slice(0, 24).map((brand) => ({ slug: brand.slug, name: brand.name }));
+
   async function searchPartNumber(formData: FormData) {
     "use server";
     const partNumber = String(formData.get("partNumber") ?? "").trim().slice(0, 80);
@@ -69,26 +80,55 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="container-x grid gap-10 py-16 lg:grid-cols-2">
-        <div className="prose-aero">
-          <h2 className="text-3xl font-bold">A supplier built around the quotation</h2>
-          <p>Hot-section hardware, accessories and controls are specified by engine model, stage, part number and often drawing revision. A part that is close is not good enough. That is why this site has no cart and no list prices: each request is identified, checked and quoted individually.</p>
-          <p>{SITE.name} works from Houston, Texas, with buyers in power generation, oil and gas, marine, industrial plants and aviation maintenance. The catalogue helps you find part numbers and platforms. The quotation is where availability, condition and documentation are confirmed.</p>
-          <p><Link className="font-semibold text-blue underline" href="/about">About {SITE.name}</Link> · <Link className="font-semibold text-blue underline" href="/quality-compliance">Quality and compliance</Link></p>
+      <section className="container-x grid gap-10 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Quotation-first sourcing</p>
+          <h2 className="mt-3 text-3xl font-bold md:text-4xl">A supplier built around the quotation</h2>
+          <p className="mt-5 max-w-xl text-base leading-8 text-ink-soft">Hot-section hardware, accessories and controls are specified by engine model, stage, part number and often drawing revision. A part that is close is not good enough. That is why this site has no cart and no list prices: each request is identified, checked and quoted individually.</p>
+          <p className="mt-4 max-w-xl text-base leading-8 text-ink-soft">{SITE.name} works from Houston, Texas, with buyers in power generation, oil and gas, marine, industrial plants and aviation maintenance. The catalogue helps you find part numbers and platforms. The quotation is where availability, condition and documentation are confirmed.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/about" className="btn btn-dark">About {SITE.name}</Link>
+            <Link href="/quality-compliance" className="btn btn-ghost">Quality and compliance</Link>
+          </div>
         </div>
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {[[FileSearch, "Part identification", "Part numbers, supersessions and equipment checked before a quote goes out."], [FileText, "Documents named up front", "Certificates and release paperwork are agreed in the RFQ, not after delivery."], [Truck, "International delivery", "Freight and export paperwork addressed in the quotation."], [PhoneCall, "A direct line for urgent needs", `Call ${SITE.phone} for AOG or breakdown requirements.`]].map(([I, t, d]) => {
-            const C = I as typeof FileText; return (<div key={t as string} className="bg-white p-5"><C className="text-blue" aria-hidden /><h3 className="mt-3 font-bold">{t as string}</h3><p className="mt-1 text-sm leading-6 text-ink-soft">{d as string}</p></div>);
+            const C = I as typeof FileText;
+            return (
+              <article key={t as string} className="group relative overflow-hidden rounded-lg border border-line bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue/40 hover:shadow-lg">
+                <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-navy-900 transition-colors duration-200 group-hover:bg-amber" />
+                <span className="grid h-11 w-11 place-items-center rounded-lg bg-mist text-blue ring-1 ring-inset ring-line transition-transform duration-200 group-hover:scale-105">
+                  <C size={21} aria-hidden />
+                </span>
+                <h3 className="mt-4 font-bold">{t as string}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-ink-soft">{d as string}</p>
+              </article>
+            );
           })}
         </div>
       </section>
 
       <section className="bg-mist py-16">
         <div className="container-x">
-          <h2 className="text-3xl font-bold">How a quotation works</h2>
-          <ol className="mt-8 grid gap-6 md:grid-cols-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Four clear steps</p>
+              <h2 className="mt-2 text-3xl font-bold">How a quotation works</h2>
+              <p className="mt-2 text-ink-soft">No cart and no list prices — every request is identified, checked and returned as a written quotation.</p>
+            </div>
+            <QuoteButton className="btn btn-primary" />
+          </div>
+          <ol className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="border-t-4 border-navy bg-white p-5"><span className="mono text-sm font-bold text-amber-600">Step {i + 1}</span><h3 className="mt-1 text-lg font-bold">{t}</h3><p className="mt-2 text-sm leading-6">{d}</p></li>
+              <li key={t} className="group flex h-full flex-col rounded-lg border border-line bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue/40 hover:shadow-lg">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy-900 font-mono text-sm font-bold text-white transition-colors duration-200 group-hover:bg-blue">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="h-px flex-1 bg-line" aria-hidden />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-600">Step {i + 1}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-bold">{t}</h3>
+                <p className="mt-2 text-sm leading-6 text-ink-soft">{d}</p>
+              </li>
             ))}
           </ol>
         </div>
@@ -101,10 +141,11 @@ export default async function Home() {
 
       <section className="bg-mist py-16">
         <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-3"><h2 className="text-3xl font-bold">Manufacturers and platforms</h2><Link href="/brands" className="btn btn-ghost">View all {brands.length} brands</Link></div>
-          <ul className="mt-8 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-4">
-            {brands.slice(0, 8).map((b) => <li key={b.slug}><Link href={`/brands/${b.slug}`} className="block bg-white p-5 hover:bg-mist"><span className="font-bold text-ink">{b.name}</span><span className="mt-1 block text-sm font-medium text-blue">Browse parts</span></Link></li>)}
-          </ul>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><h2 className="text-3xl font-bold">Manufacturers and platforms</h2><p className="mt-2 max-w-xl text-ink-soft">Browse equipment brands and turbine platforms. Hover to pause the slider, or open the full brand directory.</p></div>
+            <Link href="/brands" className="btn btn-ghost">View all {brands.length.toLocaleString()} brands</Link>
+          </div>
+          <div className="mt-8"><BrandMarquee brands={marqueeBrands} /></div>
         </div>
       </section>
 
@@ -129,11 +170,12 @@ export default async function Home() {
       </section>
 
       <section className="container-x py-16">
-        <h2 className="text-3xl font-bold">Industries we support</h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {inds.map((i) => (
-            <li key={i.slug}><Link href={`/industries/${i.slug}`} className="plate block h-full p-5 hover:bg-mist"><Icon name={i.icon} className="text-blue" /><h3 className="mt-3 text-lg font-bold">{i.name}</h3><p className="mt-1 text-sm leading-6 text-ink-soft">{i.description}</p></Link></li>
-          ))}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><h2 className="text-3xl font-bold">Industries we support</h2><p className="mt-2 max-w-xl text-ink-soft">Sectors we supply with aircraft, turbine and engine spares, each with its own common part types and quotation notes.</p></div>
+          <Link href="/industries" className="btn btn-ghost">View all industries</Link>
+        </div>
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {inds.map((i) => <li key={i.slug}><IndustryCard i={i} /></li>)}
         </ul>
       </section>
 

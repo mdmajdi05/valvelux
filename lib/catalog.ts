@@ -17,7 +17,7 @@ import {
 } from "@/lib/data";
 import { slugify } from "@/lib/utils";
 
-type CatalogQuery = { q?: string; category?: string; brand?: string; page?: number; pageSize?: number };
+type CatalogQuery = { q?: string; category?: string; brand?: string; categories?: string[]; brands?: string[]; page?: number; pageSize?: number };
 type CatalogResult = { items: Slim[]; hasMore: boolean; source: "api" | "fallback" };
 type ApiPage<T> = {
     data: T[];
@@ -38,10 +38,12 @@ const MAX_API_PAGES = 1_000; // safety cap for the cached category/brand lists
 const SNAPSHOT_TTL_MS = 5 * 60_000;
 const SNAPSHOT_RETRY_MS = 60_000;
 const PRODUCT_TOTAL_TTL_MS = 60_000;
-const API_TIMEOUT_MS = envInt("CATALOG_API_TIMEOUT_MS", 15_000, 1_000, 60_000);
-const API_SNAPSHOT_TIMEOUT_MS = envInt("CATALOG_API_SNAPSHOT_TIMEOUT_MS", 45_000, 5_000, 180_000);
+const API_TIMEOUT_MS = envInt("CATALOG_API_TIMEOUT_MS", 30_000, 1_000, 120_000);
+const API_SNAPSHOT_TIMEOUT_MS = envInt("CATALOG_API_SNAPSHOT_TIMEOUT_MS", 60_000, 5_000, 180_000);
 const API_REQUEST_INTERVAL_MS = envInt("CATALOG_API_REQUEST_INTERVAL_MS", 0, 0, 5_000);
 const API_CONCURRENCY = envInt("CATALOG_API_CONCURRENCY", 10, 1, 16);
+const API_MAX_ATTEMPTS = envInt("CATALOG_API_MAX_ATTEMPTS", 3, 1, 5);
+const API_RETRY_BASE_MS = envInt("CATALOG_API_RETRY_BASE_MS", 400, 0, 5_000);
 let fallbackCache: CatalogFallback | undefined;
 let fallbackCacheVersion = "";
 let productTotalCache: { total: number; loadedAt: number } | undefined;
@@ -144,12 +146,17 @@ function releaseApiSlot() {
     next.resolve(true);
 }
 
+function retryDelay(attempt: number) {
+    return API_RETRY_BASE_MS * attempt + Math.floor(Math.random() * 150);
+}
+
 async function requestJson<T>(path: string, signal?: AbortSignal): Promise<ApiResult<T>> {
     const config = apiConfig();
     if (!config) return { ok: false };
 
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= API_MAX_ATTEMPTS; attempt++) {
         if (signal?.aborted) return { ok: false };
+        const isLastAttempt = attempt === API_MAX_ATTEMPTS;
         await throttleApiRequest();
         const acquired = await acquireApiSlot(signal);
         if (!acquired) return { ok: false };
@@ -164,11 +171,12 @@ async function requestJson<T>(path: string, signal?: AbortSignal): Promise<ApiRe
             });
             if (!response.ok) {
                 if (response.status === 404) return { ok: false, notFound: true };
-                logApiFailure(`${path} returned HTTP ${response.status}`);
-                if (attempt < 2 && (response.status === 429 || response.status >= 500)) {
-                    await wait(300 * attempt);
+                const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+                if (retryable && !isLastAttempt) {
+                    await wait(retryDelay(attempt));
                     continue;
                 }
+                logApiFailure(`${path} returned HTTP ${response.status}`);
                 return { ok: false };
             }
             return { ok: true, data: (await response.json()) as T };
@@ -176,11 +184,12 @@ async function requestJson<T>(path: string, signal?: AbortSignal): Promise<ApiRe
             // Let Next.js opt the current route into dynamic rendering instead of
             // treating static-prerender fetches as a failed external request.
             if (isDynamicServerUsage(error)) throw error;
-            logApiFailure(`${path}: ${describeError(error)}`);
-            if (attempt < 2 && !signal?.aborted) {
-                await wait(250 * attempt);
+            if (signal?.aborted) return { ok: false };
+            if (!isLastAttempt) {
+                await wait(retryDelay(attempt));
                 continue;
             }
+            logApiFailure(`${path}: ${describeError(error)}`);
             return { ok: false };
         } finally {
             releaseApiSlot();
@@ -578,17 +587,34 @@ export async function getCatalogBrand(slug: string): Promise<Brand | null> {
     return (await getCatalogBrands()).find((brand) => brand.slug === slug) ?? null;
 }
 
-function queryFallbackProducts({ q = "", category, brand, page = 1, pageSize = 24 }: CatalogQuery): CatalogResult {
+function selectValues(single: string | undefined, many: string[] | undefined): string[] {
+    return [...new Set(
+        [...(many ?? []), ...(single ? [single] : [])]
+            .flatMap((value) => value.split(","))
+            .map((value) => value.trim())
+            .filter(Boolean),
+    )];
+}
+
+function queryFallbackProducts({ q = "", category, brand, categories, brands, page = 1, pageSize = 24 }: CatalogQuery): CatalogResult {
     const local = fallback();
-    const categoryData = category ? local.categories.find((item) => item.slug === category) : undefined;
+    const categorySlugs = selectValues(category, categories);
+    const brandSlugs = selectValues(brand, brands);
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const categoryRows = category
-        ? categoryData
-            ? matchedRowsForCategory(local.rows, categoryData, local.directCategories)
-            : local.rows.filter((row) => rowHasCategory(row, category))
-        : local.rows;
+    let categoryRows = local.rows;
+    if (categorySlugs.length) {
+        const matched = new Map<string, Slim>();
+        for (const slug of categorySlugs) {
+            const categoryData = local.categories.find((item) => item.slug === slug);
+            const rows = categoryData
+                ? matchedRowsForCategory(local.rows, categoryData, local.directCategories)
+                : local.rows.filter((row) => rowHasCategory(row, slug));
+            for (const row of rows) matched.set(row.s, row);
+        }
+        categoryRows = [...matched.values()];
+    }
     const matches = categoryRows.filter((row) => {
-        if (brand && row.bs !== brand) return false;
+        if (brandSlugs.length && !brandSlugs.includes(row.bs)) return false;
         const haystack = `${row.pn} ${row.t} ${row.b} ${row.ty}`.toLowerCase();
         return tokens.every((token) => haystack.includes(token));
     });
@@ -622,31 +648,71 @@ async function resolveApiCategorySlug(slug: string): Promise<string> {
         ?? slug;
 }
 
-export async function getCatalogProducts({ q = "", category, brand, page = 1, pageSize = 24 }: CatalogQuery = {}): Promise<CatalogResult> {
+function apiPageHasMore(result: ApiPage<Record<string, unknown>>, page: number, limit: number): boolean {
+    const total = Number(result.pagination?.total ?? result.meta?.total);
+    const totalPages = readTotalPages(result);
+    return Number.isInteger(total)
+        ? page * limit < total
+        : totalPages !== null ? page < totalPages : result.data.length === limit;
+}
+
+export async function getCatalogProducts({ q = "", category, brand, categories, brands, page = 1, pageSize = 24 }: CatalogQuery = {}): Promise<CatalogResult> {
     const safePage = Math.max(1, Math.floor(page));
     const safeLimit = Math.min(100, Math.max(1, Math.floor(pageSize)));
     const search = q.trim();
+    const categorySlugs = selectValues(category, categories);
+    const brandSlugs = selectValues(brand, brands);
 
     if (apiConfig()) {
-        const apiCategory = category ? await resolveApiCategorySlug(category) : undefined;
-        const result = await getJson<ApiPage<Record<string, unknown>>>(productQueryPath({
-            page: safePage,
-            limit: safeLimit,
-            q: search || undefined,
-            category: apiCategory || undefined,
-            brand: brand || undefined,
-        }));
-        if (result && Array.isArray(result.data)) {
-            const total = Number(result.pagination?.total ?? result.meta?.total);
-            const totalPages = readTotalPages(result);
-            const hasMore = Number.isInteger(total)
-                ? safePage * safeLimit < total
-                : totalPages !== null ? safePage < totalPages : result.data.length === safeLimit;
-            const items = result.data.map(toSlim).filter((row) => row.s && row.pn);
-            return { items, hasMore, source: "api" };
+        const resolvedCategories = categorySlugs.length
+            ? [...new Set(await Promise.all(categorySlugs.map(resolveApiCategorySlug)))]
+            : [];
+        const categoryOptions: (string | undefined)[] = resolvedCategories.length ? resolvedCategories : [undefined];
+        const brandOptions: (string | undefined)[] = brandSlugs.length ? brandSlugs : [undefined];
+
+        if (categoryOptions.length === 1 && brandOptions.length === 1) {
+            const result = await getJson<ApiPage<Record<string, unknown>>>(productQueryPath({
+                page: safePage,
+                limit: safeLimit,
+                q: search || undefined,
+                category: categoryOptions[0],
+                brand: brandOptions[0],
+            }));
+            if (result && Array.isArray(result.data)) {
+                const items = result.data.map(toSlim).filter((row) => row.s && row.pn);
+                return { items, hasMore: apiPageHasMore(result, safePage, safeLimit), source: "api" };
+            }
+        } else {
+            const combinations = categoryOptions.flatMap((cat) => brandOptions.map((brandSlug) => ({ category: cat, brand: brandSlug })));
+            const pages = await Promise.all(combinations.map((combination) => getJson<ApiPage<Record<string, unknown>>>(productQueryPath({
+                page: safePage,
+                limit: safeLimit,
+                q: search || undefined,
+                category: combination.category,
+                brand: combination.brand,
+            }))));
+            const valid = pages.filter((pageResult): pageResult is ApiPage<Record<string, unknown>> =>
+                Boolean(pageResult) && Array.isArray(pageResult!.data),
+            );
+            if (valid.length) {
+                const seen = new Set<string>();
+                const items: Slim[] = [];
+                let hasMore = false;
+                for (const result of valid) {
+                    if (apiPageHasMore(result, safePage, safeLimit)) hasMore = true;
+                    for (const raw of result.data) {
+                        const row = toSlim(raw);
+                        if (row.s && row.pn && !seen.has(row.s)) {
+                            seen.add(row.s);
+                            items.push(row);
+                        }
+                    }
+                }
+                return { items: items.slice(0, safeLimit), hasMore, source: "api" };
+            }
         }
     }
-    return queryFallbackProducts({ q: search, category, brand, page: safePage, pageSize: safeLimit });
+    return queryFallbackProducts({ q: search, category, brand, categories, brands, page: safePage, pageSize: safeLimit });
 }
 
 export async function getCatalogProduct(slug: string): Promise<Product | null> {

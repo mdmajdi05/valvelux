@@ -105,7 +105,13 @@ export default async function BrandPage({ params }: P) {
         </div>
       </div>
       <section className="bg-mist py-12" aria-labelledby="bl"><div className="container-x"><h2 id="bl" className="mb-6 text-2xl font-bold">{b.name} part listings</h2>
-        <ProductBrowser key={b.slug} lockBrand={b.slug} categories={cats.map((c) => ({ slug: c.slug, name: c.name }))} brands={[]} initial={initial} initialState={{ q: "", category: "", brand: b.slug, page: 1 }} /></div></section>
+        <ProductBrowser
+          key={b.slug}
+          categories={cats.map((c) => ({ slug: c.slug, name: c.name }))}
+          brands={brands.map((brand) => ({ slug: brand.slug, name: brand.name }))}
+          initial={initial}
+          initialState={{ q: "", categories: [], brands: [b.slug], page: 1 }}
+        /></div></section>
       <CtaBand />
       <Faqs faqs={brandFaqs(b.name)} />
     </>
