@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.jpg" },
   formatDetection: { telephone: false },
   verification: {
-    google: "RomTd5_jopQKrny7fS7ZvZjgTXcPC6YxZlHnWYgZll8",
+    google: "ZvBHMiTLLxIR-H5lP-sEuqLMSZWPloosMePSZ5Mx8WU",
     other: { "msvalidate.01": "49F1D9786DD0EE7E989DEA3F617D7A53" },
   },
 };
