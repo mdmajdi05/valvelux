@@ -16,6 +16,13 @@ import {
     type Slim,
 } from "@/lib/data";
 import { slugify } from "@/lib/utils";
+import {
+    normalizeLastmod,
+    recordBrandSlugs,
+    recordCategorySlugs,
+    recordProductSlugs,
+    type SitemapSlugEntry,
+} from "@/lib/sitemap-cache";
 
 type CatalogQuery = { q?: string; category?: string; brand?: string; categories?: string[]; brands?: string[]; page?: number; pageSize?: number };
 type CatalogResult = { items: Slim[]; hasMore: boolean; source: "api" | "fallback" };
@@ -568,7 +575,9 @@ export async function getCatalogCategories(): Promise<Category[]> {
             };
         })
         .sort((a, b) => (b.productCount ?? 0) - (a.productCount ?? 0) || a.name.localeCompare(b.name));
-    return items.length ? items : fallback().categories;
+    const resolved = items.length ? items : fallback().categories;
+    recordCategorySlugs(resolved);
+    return resolved;
 }
 
 export async function getCatalogCategory(slug: string): Promise<Category | null> {
@@ -577,10 +586,11 @@ export async function getCatalogCategory(slug: string): Promise<Category | null>
 
 export async function getCatalogBrands(): Promise<Brand[]> {
     const canonical = getCanonicalBrands();
-    if (canonical.length) {
-        return canonical.map((brand) => ({ slug: brand.slug, name: brand.name, productCount: 0, categories: [] }));
-    }
-    return fallback().brands;
+    const resolved = canonical.length
+        ? canonical.map((brand) => ({ slug: brand.slug, name: brand.name, productCount: 0, categories: [] }))
+        : fallback().brands;
+    recordBrandSlugs(resolved);
+    return resolved;
 }
 
 export async function getCatalogBrand(slug: string): Promise<Brand | null> {
@@ -679,6 +689,11 @@ export async function getCatalogProducts({ q = "", category, brand, categories, 
                 brand: brandOptions[0],
             }));
             if (result && Array.isArray(result.data)) {
+                recordProductSlugs(result.data.map((raw) => ({
+                    id: typeof raw.id === "string" || typeof raw.id === "number" ? String(raw.id) : undefined,
+                    slug: typeof raw.slug === "string" ? raw.slug : undefined,
+                    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : undefined,
+                })));
                 const items = result.data.map(toSlim).filter((row) => row.s && row.pn);
                 return { items, hasMore: apiPageHasMore(result, safePage, safeLimit), source: "api" };
             }
@@ -697,10 +712,16 @@ export async function getCatalogProducts({ q = "", category, brand, categories, 
             if (valid.length) {
                 const seen = new Set<string>();
                 const items: Slim[] = [];
+                const slugBatch: { id?: string; slug?: string; updatedAt?: string }[] = [];
                 let hasMore = false;
                 for (const result of valid) {
                     if (apiPageHasMore(result, safePage, safeLimit)) hasMore = true;
                     for (const raw of result.data) {
+                        slugBatch.push({
+                            id: typeof raw.id === "string" || typeof raw.id === "number" ? String(raw.id) : undefined,
+                            slug: typeof raw.slug === "string" ? raw.slug : undefined,
+                            updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : undefined,
+                        });
                         const row = toSlim(raw);
                         if (row.s && row.pn && !seen.has(row.s)) {
                             seen.add(row.s);
@@ -708,11 +729,14 @@ export async function getCatalogProducts({ q = "", category, brand, categories, 
                         }
                     }
                 }
+                recordProductSlugs(slugBatch);
                 return { items: items.slice(0, safeLimit), hasMore, source: "api" };
             }
         }
     }
-    return queryFallbackProducts({ q: search, category, brand, categories, brands, page: safePage, pageSize: safeLimit });
+    const localResult = queryFallbackProducts({ q: search, category, brand, categories, brands, page: safePage, pageSize: safeLimit });
+    recordProductSlugs(localResult.items.map((row) => ({ id: row.s, slug: row.s, updatedAt: row.u })));
+    return localResult;
 }
 
 export async function getCatalogProduct(slug: string): Promise<Product | null> {
@@ -720,12 +744,16 @@ export async function getCatalogProduct(slug: string): Promise<Product | null> {
         const result = await requestJson<unknown>(`/products/${encodeURIComponent(slug)}`);
         if (result.ok) {
             const raw = unwrapData(result.data);
-            return raw ? toProduct(raw) : null;
+            const product = raw ? toProduct(raw) : null;
+            if (product) recordProductSlugs([{ id: product.id, slug: product.slug, updatedAt: product.updatedAt }]);
+            return product;
         }
         if (result.notFound) return null;
     }
     if (!fallback().products.has(slug)) return null;
-    return getProduct(slug);
+    const product = getProduct(slug);
+    if (product) recordProductSlugs([{ id: product.id, slug: product.slug, updatedAt: product.updatedAt }]);
+    return product;
 }
 
 export async function getCatalogProductByPartNumber(partNumber: string): Promise<Slim | null> {
@@ -748,12 +776,65 @@ export async function getCatalogProductTotal(): Promise<number> {
     return fallback().rows.length;
 }
 
+/** Fetch a slice of minimal { id, slug, lastmod } entries for sitemap generation with resilient batching. */
+export async function getCatalogProductSitemapRows(offset: number, limit: number): Promise<SitemapSlugEntry[]> {
+    const start = Math.max(0, Math.floor(offset));
+    const count = Math.max(0, Math.floor(limit));
+    if (!count) return [];
+
+    const fromFallback = () => {
+        const slice = fallback().rows.slice(start, start + count);
+        const entries = slice.map((r) => ({ id: r.s, slug: r.s, lastmod: normalizeLastmod(r.u) }));
+        recordProductSlugs(entries.map((e) => ({ id: e.id, slug: e.slug, updatedAt: e.lastmod })));
+        return entries;
+    };
+
+    if (!apiConfig()) return fromFallback();
+
+    const firstPage = Math.floor(start / API_PAGE_SIZE) + 1;
+    const skip = start % API_PAGE_SIZE;
+    const pagesNeeded = Math.ceil((skip + count) / API_PAGE_SIZE);
+    const pageNumbers = Array.from({ length: pagesNeeded }, (_, index) => firstPage + index);
+    const settled = await Promise.allSettled(pageNumbers.map((pageNumber) =>
+        getJson<ApiPage<Record<string, unknown>>>(`/products?page=${pageNumber}&limit=${API_PAGE_SIZE}`),
+    ));
+
+    let succeeded = 0;
+    const rawItems: SitemapSlugEntry[] = [];
+    for (const outcome of settled) {
+        if (outcome.status !== "fulfilled" || !outcome.value || !Array.isArray(outcome.value.data)) continue;
+        succeeded++;
+        for (const raw of outcome.value.data) {
+            const slug = String(raw.slug ?? "").trim();
+            if (!slug) continue;
+            const id = raw.id !== undefined && raw.id !== null && String(raw.id).trim() ? String(raw.id).trim() : slug;
+            rawItems.push({ id, slug, lastmod: normalizeLastmod(typeof raw.updatedAt === "string" ? raw.updatedAt : undefined) });
+        }
+    }
+
+    if (succeeded === 0) return fromFallback();
+
+    const seen = new Set<string>();
+    const deduped: SitemapSlugEntry[] = [];
+    for (const entry of rawItems.slice(skip, skip + count)) {
+        if (seen.has(entry.slug)) continue;
+        seen.add(entry.slug);
+        deduped.push(entry);
+    }
+    recordProductSlugs(deduped.map((e) => ({ id: e.id, slug: e.slug, updatedAt: e.lastmod })));
+    return deduped;
+}
+
 /** Fetch a slice of slim product rows without materialising the whole external catalog. */
 export async function getCatalogProductRows(offset: number, limit: number): Promise<Slim[]> {
     const start = Math.max(0, Math.floor(offset));
     const count = Math.max(0, Math.floor(limit));
     if (!count) return [];
-    if (!apiConfig()) return fallback().rows.slice(start, start + count);
+    if (!apiConfig()) {
+        const rows = fallback().rows.slice(start, start + count);
+        recordProductSlugs(rows.map((r) => ({ id: r.s, slug: r.s, updatedAt: r.u })));
+        return rows;
+    }
 
     const firstPage = Math.floor(start / API_PAGE_SIZE) + 1;
     const skip = start % API_PAGE_SIZE;
@@ -765,8 +846,17 @@ export async function getCatalogProductRows(offset: number, limit: number): Prom
     if (pages.some((page) => !page || !Array.isArray(page.data))) return fallback().rows.slice(start, start + count);
 
     const rows: Slim[] = [];
+    const slugBatch: { id?: string; slug?: string; updatedAt?: string }[] = [];
     for (const page of pages) {
-        for (const raw of page!.data) rows.push(toSlim(raw));
+        for (const raw of page!.data) {
+            slugBatch.push({
+                id: typeof raw.id === "string" || typeof raw.id === "number" ? String(raw.id) : undefined,
+                slug: typeof raw.slug === "string" ? raw.slug : undefined,
+                updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : undefined,
+            });
+            rows.push(toSlim(raw));
+        }
     }
+    recordProductSlugs(slugBatch);
     return rows.slice(skip, skip + count);
 }
